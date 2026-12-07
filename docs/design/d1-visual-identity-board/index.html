@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>D1 Visual Identity Comparison Board — The Final Third (Thuluth · ثلث)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Naskh+Arabic:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Scheherazade+New:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./themes.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./screens.css" />
+  </head>
+  <body>
+    <header class="studio-hero">
+      <div>
+        <p class="studio-kicker">ISSUE #7 (D1) · VISUAL IDENTITY &amp; AESTHETIC CRAFT EXPLORATION</p>
+        <h1 class="studio-title">The Final Third — 3-Direction Visual Comparison Board</h1>
+        <p class="studio-subtitle">
+          Compare three deeply distinct, museum-grade aesthetic directions on the exact same interactive
+          3D celestial globe, Night Watch Dua Card, 4-state AI Adab Composer, and Quiet Qiyam Companion
+          before locking design tokens in <code>D3</code>.
+        </p>
+      </div>
+      <div class="studio-badge-row">
+        <span class="studio-meta-badge">WCAG 2.1 AA Audited</span>
+        <span class="studio-meta-badge">Self-Hostable @fontsource Stack</span>
+        <span class="studio-meta-badge">320px · 390px · Desktop</span>
+      </div>
+    </header>
+
+    <div class="studio-controls-wrap">
+      <nav class="studio-controls" aria-label="Comparison board controls">
+        <div class="control-group" role="group" aria-label="Layout view mode">
+          <span class="control-label">View</span>
+          <button type="button" class="seg-btn is-active" data-ctrl="viewMode" data-val="compare">
+            Side-by-Side (A · B · C)
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="viewMode" data-val="kairouan">
+            Deep Dive A
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="viewMode" data-val="obsidian">
+            Deep Dive B
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="viewMode" data-val="astrolabe">
+            Deep Dive C
+          </button>
+        </div>
+
+        <div id="screen-selector-group" class="control-group" role="group" aria-label="Active screen">
+          <span class="control-label">Screen</span>
+          <button type="button" class="seg-btn is-active" data-ctrl="activeScreen" data-val="globe">
+            01/02 · 3D Globe
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="activeScreen" data-val="dua">
+            04 · Dua Card
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="activeScreen" data-val="composer">
+            03 · Composer &amp; Adab
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="activeScreen" data-val="qiyam">
+            06 · Quiet Qiyam
+          </button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Viewport frame width">
+          <span class="control-label">Frame</span>
+          <button type="button" class="seg-btn is-active" data-ctrl="viewport" data-val="390">
+            390px Mobile
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="viewport" data-val="320">
+            320px Compact
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="viewport" data-val="desktop">
+            Desktop
+          </button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Motion preference">
+          <span class="control-label">Motion</span>
+          <button type="button" class="seg-btn is-active" data-ctrl="reducedMotion" data-val="false">
+            Full
+          </button>
+          <button type="button" class="seg-btn" data-ctrl="reducedMotion" data-val="true">
+            Reduced
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="studio-main">
+      <div id="comparison-stage"></div>
+      <section id="dna-section" class="studio-section" aria-label="Colour swatches, shapes and motion"></section>
+      <section id="typography-section" class="studio-section" aria-label="Bilingual typography and rhythm"></section>
+      <section id="contrast-section" class="studio-section" aria-label="WCAG AA contrast audit"></section>
+    </main>
+
+    <div id="studio-toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
