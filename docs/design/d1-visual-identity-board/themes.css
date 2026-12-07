@@ -1,0 +1,225 @@
+/**
+ * Direction-specific visual systems for D1 comparison:
+ *   - [data-direction="kairouan"]  — Direction A: Kairouan Indigo & Hammered Gold
+ *   - [data-direction="obsidian"]  — Direction B: Obsidian Moonstone & Dawn Copper
+ *   - [data-direction="astrolabe"] — Direction C: Warm Night Sand & Brass Astrolabe
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Direction A — Kairouan Indigo & Hammered Gold                              */
+/* -------------------------------------------------------------------------- */
+[data-direction="kairouan"] {
+  --bg-canvas: #070c1d;
+  --bg-elevated: #0e1630;
+  --bg-card: #141f42;
+  --bg-subtle: #1c2954;
+  --fg-primary: #f6efe2;
+  --fg-secondary: #c8c1ae;
+  --fg-muted: #9ba5c2;
+  --accent: #e2b75b;
+  --accent-soft: #b9913f;
+  --on-accent: #090e20;
+  --border-subtle: #2a3a6b;
+  --border-interactive: #8c7644;
+  --qiyam: #63d2a5;
+  --guidance: #f0b96b;
+  --crisis: #ec96a8;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 20px;
+  --radius-button: 14px;
+  --radius-chip: 999px;
+  --radius-input: 14px;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ms: 480ms;
+
+  --screen-bg: radial-gradient(120% 80% at 50% 0%, #15224c 0%, #091026 55%, #070c1d 100%);
+  --card-shadow:
+    inset 0 0 0 1px rgba(226, 183, 91, 0.24), inset 0 0 0 5px rgba(14, 22, 48, 0.55),
+    inset 0 0 0 6px rgba(226, 183, 91, 0.12), 0 18px 36px rgba(3, 6, 18, 0.55);
+  --heading-size: 1.48rem;
+  --heading-weight: 600;
+  --heading-tracking: -0.01em;
+  --arabic-size: 1.52rem;
+  --arabic-leading: 2.08;
+}
+
+[data-direction="kairouan"] .ornament-corner {
+  position: absolute;
+  font-size: 0.62rem;
+  line-height: 1;
+  color: rgba(226, 183, 91, 0.55);
+  pointer-events: none;
+}
+[data-direction="kairouan"] .ornament-corner.tl {
+  top: 8px;
+  left: 9px;
+}
+[data-direction="kairouan"] .ornament-corner.tr {
+  top: 8px;
+  right: 9px;
+}
+[data-direction="kairouan"] .ornament-corner.bl {
+  bottom: 8px;
+  left: 9px;
+}
+[data-direction="kairouan"] .ornament-corner.br {
+  bottom: 8px;
+  right: 9px;
+}
+
+[data-direction="kairouan"] .btn-primary {
+  background: linear-gradient(180deg, #ecc56d 0%, #d8a748 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 245, 220, 0.45) inset,
+    0 10px 24px rgba(226, 183, 91, 0.2);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Direction B — Obsidian Moonstone & Dawn Copper                             */
+/* -------------------------------------------------------------------------- */
+[data-direction="obsidian"] {
+  --bg-canvas: #050507;
+  --bg-elevated: #0b0c10;
+  --bg-card: #111319;
+  --bg-subtle: #191c24;
+  --fg-primary: #f2f4f8;
+  --fg-secondary: #b8c0cf;
+  --fg-muted: #8f99ad;
+  --accent: #dda082;
+  --accent-soft: #b37a60;
+  --on-accent: #09080a;
+  --border-subtle: #252936;
+  --border-interactive: #6f788c;
+  --qiyam: #74cfaf;
+  --guidance: #e8b87d;
+  --crisis: #e892a2;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-arabic: "Noto Naskh Arabic", "Geeza Pro", serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 6px;
+  --radius-button: 4px;
+  --radius-chip: 3px;
+  --radius-input: 4px;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ms: 320ms;
+
+  --screen-bg: linear-gradient(180deg, #08090d 0%, #050507 48%, #070609 100%);
+  --card-shadow: inset 0 0 0 1px #272c3a;
+  --heading-size: 1.62rem;
+  --heading-weight: 400;
+  --heading-tracking: 0.005em;
+  --arabic-size: 1.38rem;
+  --arabic-leading: 1.98;
+}
+
+[data-direction="obsidian"] .reticle-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgba(221, 160, 130, 0.55);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+[data-direction="obsidian"] .reticle-corner.tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+[data-direction="obsidian"] .reticle-corner.tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+[data-direction="obsidian"] .reticle-corner.bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+[data-direction="obsidian"] .reticle-corner.br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+[data-direction="obsidian"] .eyebrow-tag {
+  letter-spacing: 0.14em;
+}
+
+[data-direction="obsidian"] .btn-primary {
+  background: #dda082;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Direction C — Warm Night Sand & Brass Astrolabe                            */
+/* -------------------------------------------------------------------------- */
+[data-direction="astrolabe"] {
+  --bg-canvas: #0e0b09;
+  --bg-elevated: #17120f;
+  --bg-card: #201a15;
+  --bg-subtle: #2b231c;
+  --fg-primary: #f4ece0;
+  --fg-secondary: #c8bcac;
+  --fg-muted: #a89985;
+  --accent: #d9a95b;
+  --accent-soft: #ae833f;
+  --on-accent: #140f0b;
+  --border-subtle: #382e25;
+  --border-interactive: #8c7a63;
+  --qiyam: #7cc497;
+  --guidance: #e8b168;
+  --crisis: #e7969b;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-arabic: "Scheherazade New", "Amiri", serif;
+  --font-ui: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 26px;
+  --radius-button: 999px;
+  --radius-chip: 999px;
+  --radius-input: 18px;
+  --motion-ease: cubic-bezier(0.25, 0.85, 0.35, 1);
+  --motion-ms: 420ms;
+
+  --screen-bg: radial-gradient(125% 90% at 50% 0%, #241b13 0%, #140f0b 54%, #0e0b09 100%);
+  --card-shadow:
+    inset 0 1px 0 rgba(244, 236, 224, 0.13), inset 0 0 0 1px rgba(217, 169, 91, 0.18),
+    0 18px 34px rgba(6, 4, 2, 0.52);
+  --heading-size: 1.38rem;
+  --heading-weight: 500;
+  --heading-tracking: -0.02em;
+  --arabic-size: 1.66rem;
+  --arabic-leading: 2.12;
+}
+
+[data-direction="astrolabe"] .stone-sheen {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 236, 224, 0.28) 50%, transparent);
+  pointer-events: none;
+}
+
+[data-direction="astrolabe"] .btn-primary {
+  background: linear-gradient(180deg, #e2b568 0%, #ca9748 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 246, 225, 0.35) inset,
+    0 10px 22px rgba(217, 169, 91, 0.22);
+}
