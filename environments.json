@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "product": "The Final Third (Thuluth)",
+  "version": "0.1.0",
+  "cloudflare": {
+    "accountName": "Drivethecommunity@junaidd.com's Account",
+    "accountId": "5732073e8e2929e69b8ee7b47b5734fb",
+    "compatibilityDate": "2026-12-07",
+    "observability": {
+      "logs": true,
+      "traces": true
+    }
+  },
+  "sharding": {
+    "strategy": "deterministic-longitude-band",
+    "shards": ["emea", "apac", "americas"],
+    "directoryDb": "directory-audit-db"
+  },
+  "environments": {
+    "staging": {
+      "deployTrigger": "merge-to-main",
+      "publicWorker": "final-third-public-pwa-staging",
+      "opsWorker": "final-third-ops-pwa-staging",
+      "publicGateway": "final-third-public-gw-staging",
+      "opsGateway": "final-third-ops-gw-staging",
+      "services": [
+        "final-third-dua-staging",
+        "final-third-guardian-staging",
+        "final-third-night-hub-staging",
+        "final-third-content-staging"
+      ],
+      "d1": {
+        "directoryAudit": "ft-directory-audit-staging",
+        "shards": {
+          "emea": "ft-dua-emea-staging",
+          "apac": "ft-dua-apac-staging",
+          "americas": "ft-dua-americas-staging"
+        }
+      },
+      "r2": {
+        "contentCache": "ft-content-cache-staging"
+      }
+    },
+    "production": {
+      "deployTrigger": "manual-pinned-sha-promotion",
+      "publicWorker": "final-third-public-pwa",
+      "opsWorker": "final-third-ops-pwa",
+      "publicGateway": "final-third-public-gw",
+      "opsGateway": "final-third-ops-gw",
+      "services": [
+        "final-third-dua",
+        "final-third-guardian",
+        "final-third-night-hub",
+        "final-third-content"
+      ],
+      "d1": {
+        "directoryAudit": "ft-directory-audit-prod",
+        "shards": {
+          "emea": "ft-dua-emea-prod",
+          "apac": "ft-dua-apac-prod",
+          "americas": "ft-dua-americas-prod"
+        }
+      },
+      "r2": {
+        "contentCache": "ft-content-cache-prod"
+      }
+    }
+  }
+}

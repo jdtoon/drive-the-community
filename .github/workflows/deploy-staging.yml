@@ -1,0 +1,58 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: "Commit SHA to deploy to staging (defaults to main HEAD)"
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    name: Deploy verified commit to Cloudflare Staging (Account 34fb)
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout target SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha || github.sha }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run pre-deploy verification gates
+        run: pnpm check:all && pnpm build
+
+      - name: Deploy staging Workers (wired in C3/C4/F3)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 5732073e8e2929e69b8ee7b47b5734fb
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not yet configured — skipping live deploy (complete in C1/F3)."
+            exit 0
+          fi
+          if [ -f "./scripts/deploy-env.mjs" ]; then
+            node ./scripts/deploy-env.mjs --env staging --sha "${{ inputs.commit_sha || github.sha }}"
+          else
+            echo "scripts/deploy-env.mjs not yet created (scheduled in F3/C3)."
+          fi

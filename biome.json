@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.svelte",
+      "!node_modules",
+      "!**/node_modules",
+      "!.wrangler",
+      "!**/.wrangler",
+      "!**/.svelte-kit",
+      "!**/dist",
+      "!**/build",
+      "!**/worker-configuration.d.ts",
+      "!.playwright-mcp",
+      "!docs/evidence",
+      "!test-results"
+    ]
+  }
+}

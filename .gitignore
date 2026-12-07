@@ -1,0 +1,28 @@
+# Dependencies & package managers
+node_modules/
+.pnpm-store/
+
+# Build & framework outputs
+dist/
+build/
+.svelte-kit/
+.output/
+.wrangler/
+worker-configuration.d.ts
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Testing, logs & temporary local planning artifacts
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+*.log
+.tmp/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+{
+  "name": "the-final-third",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "The Final Third (Thuluth) — Accountless global Night Watch PWA for the Last Third of the Night (BuildGood 2026 Social Good Track).",
+  "packageManager": "pnpm@11.6.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "check:version-drift": "node ./scripts/check-version-drift.mjs",
+    "check:wiki-links": "node ./scripts/check-wiki-links.mjs",
+    "check:bloat": "node ./scripts/check-file-bloat.mjs",
+    "check:all": "pnpm check:version-drift && pnpm check:wiki-links && pnpm check:bloat && pnpm lint && pnpm typecheck && pnpm test",
+    "release:version": "node ./scripts/bump-version.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "@types/node": "22.15.3",
+    "typescript": "5.8.3",
+    "vitest": "3.1.4",
+    "wrangler": "4.114.0"
+  }
+}

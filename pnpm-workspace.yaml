@@ -1,0 +1,11 @@
+packages:
+  - "packages/*"
+  - "services/*"
+  - "apps/*"
+allowBuilds:
+  esbuild: true
+  workerd: true
+onlyBuiltDependencies:
+  - "@biomejs/biome"
+  - "esbuild"
+  - "workerd"

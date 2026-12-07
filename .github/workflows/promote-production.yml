@@ -1,0 +1,79 @@
+name: Promote Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: "Exact verified main commit SHA to promote to production (required)"
+        required: true
+        type: string
+      release_version:
+        description: "SemVer release tag to record (e.g. v1.0.0-rc.1 or v1.0.0)"
+        required: true
+        type: string
+      staging_proof_issue:
+        description: "GitHub issue number containing redacted staging proof (e.g. #28)"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote pinned SHA to Cloudflare Production (Account 34fb)
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Verify commit exists on main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Assert SHA is an ancestor of main
+        run: |
+          git merge-base --is-ancestor "${{ inputs.commit_sha }}" origin/main || {
+            echo "ERROR: ${{ inputs.commit_sha }} is not on origin/main!"
+            exit 1
+          }
+          git checkout "${{ inputs.commit_sha }}"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install & verify pinned commit
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check:all
+          pnpm build
+
+      - name: Deploy production Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 5732073e8e2929e69b8ee7b47b5734fb
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "ERROR: CLOUDFLARE_API_TOKEN secret is required for production promotion."
+            exit 1
+          fi
+          node ./scripts/deploy-env.mjs --env production --sha "${{ inputs.commit_sha }}" --release "${{ inputs.release_version }}"
+
+      - name: Record deployment summary
+        run: |
+          {
+            echo "### Production Promotion Recorded"
+            echo "- **Release:** \`${{ inputs.release_version }}\`"
+            echo "- **Pinned SHA:** \`${{ inputs.commit_sha }}\`"
+            echo "- **Staging Proof:** ${{ inputs.staging_proof_issue }}"
+            echo "- **Cloudflare Account:** \`5732073e8e2929e69b8ee7b47b5734fb\`"
+            echo "- **Rollback:** Re-run this workflow with the last known-good SHA or follow \`wiki/Runbooks/Cloudflare-Deploy-and-Rollback.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"
