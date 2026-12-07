@@ -1,0 +1,458 @@
+/**
+ * Feature-specific styles for Deck, Composer, Receipts, Quiet Qiyam, Share Card, Ops & Modals.
+ */
+
+.deck-context-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.69rem;
+  color: var(--fg-muted);
+}
+
+.vp-desktop .screen-dua .deck-context-bar {
+  grid-column: 1 / -1;
+}
+
+.dua-card {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.category-chip {
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent);
+}
+
+.interactive-chip.is-selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.dua-origin {
+  font-size: 0.69rem;
+  color: var(--fg-muted);
+}
+
+.dua-bismillah {
+  margin: 2px 0 0;
+  font-family: var(--font-arabic);
+  font-size: 1.32rem;
+  color: var(--accent);
+  text-align: center;
+}
+
+.dua-body {
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  line-height: 1.46;
+  text-align: center;
+  color: var(--fg-primary);
+}
+
+.ameen-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  color: var(--fg-secondary);
+}
+
+.tally-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--qiyam);
+}
+
+.ameen-whisper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--radius-input);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--qiyam);
+  opacity: 0;
+  transition: opacity var(--motion-ms) var(--motion-ease);
+}
+
+.ameen-whisper.is-visible {
+  opacity: 1;
+}
+
+.arabic-inline {
+  font-family: var(--font-arabic);
+  font-size: 1.05rem;
+}
+
+.composer-body,
+.ops-body,
+.receipt-list,
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.chip-grid,
+.subreason-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dua-textarea,
+.text-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-interactive);
+  border-radius: var(--radius-input);
+  padding: 10px 12px;
+  color: var(--fg-primary);
+  font-size: 0.86rem;
+}
+
+.dua-textarea {
+  resize: none;
+  line-height: 1.5;
+}
+
+.import-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.validation-error {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--crisis);
+}
+
+.privacy-note,
+.char-count,
+.receipt-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+}
+
+.status-badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.badge-qiyam {
+  color: var(--qiyam);
+}
+.badge-guidance {
+  color: var(--guidance);
+}
+.badge-crisis {
+  color: var(--crisis);
+}
+
+.receipt-box,
+.guidance-tip,
+.helpline-list {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--fg-secondary);
+}
+
+.receipt-box code,
+.receipt-code {
+  font-size: 0.82rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.helpline-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.helpline-row:last-child {
+  border-bottom: none;
+}
+.helpline-row strong {
+  color: var(--crisis);
+  font-size: 0.74rem;
+}
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tab-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.tab-btn.is-active {
+  background: var(--bg-subtle);
+  color: var(--fg-primary);
+  border-color: var(--accent);
+}
+
+.fajr-arc-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fajr-arc-svg {
+  width: 200px;
+  height: 86px;
+}
+.arc-track {
+  stroke: var(--border-subtle);
+}
+.arc-progress {
+  stroke: var(--accent);
+}
+.arc-sun-dot {
+  fill: var(--fg-primary);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fajr-readout {
+  margin-top: -30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fajr-time {
+  font-size: 1.48rem;
+}
+.fajr-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--fg-muted);
+}
+
+.audio-btn {
+  border: 1px solid var(--border-interactive);
+  background: var(--bg-subtle);
+  color: var(--accent);
+  padding: 6px 12px;
+  font-size: 0.74rem;
+}
+
+.quran-arabic {
+  margin: 4px 0;
+  font-family: var(--font-arabic);
+  font-size: 1.34rem;
+  line-height: 1.98;
+  text-align: right;
+  color: var(--fg-primary);
+}
+
+.quran-translation {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--fg-secondary);
+}
+
+.verse-meta {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+  font-size: 0.68rem;
+  color: var(--fg-muted);
+}
+
+.charity-whisper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 13px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.charity-title {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.charity-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--fg-muted);
+}
+.charity-arrow {
+  color: var(--accent);
+}
+
+.share-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.share-canvas,
+.share-skeleton {
+  width: 224px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  color: var(--fg-muted);
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metric-tile strong {
+  font-size: 1.25rem;
+  color: var(--fg-primary);
+}
+
+.ops-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vp-320 .ops-action-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.audit-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.audit-row:last-child {
+  border-bottom: none;
+}
+.audit-sub {
+  font-size: 0.68rem;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Modal Backdrop & Focus-Trapped Dialog */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(5, 5, 7, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.centered-state {
+  justify-content: center;
+  text-align: left;
+  flex: 1;
+}
+
+.ops-sidebar,
+.ops-workspace,
+.flag-reason-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.flag-reason-group {
+  gap: 6px;
+}
+
+.flag-reason-btn {
+  text-align: left;
+  font-weight: 500;
+}
+
+.flag-reason-btn.is-selected {
+  background: var(--bg-subtle);
+  border-color: var(--accent);
+  color: var(--fg-primary);
+}
+
+.receipt-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vp-320 .receipt-action-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.vp-320 .receipt-action-row .danger-ghost {
+  grid-column: 1 / -1;
+}
