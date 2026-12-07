@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>D2 UX Flows &amp; Edge States Board — The Final Third (Thuluth · ثلث)</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23DDA082' stroke-width='2'/%3E%3Ccircle cx='20' cy='12' r='2' fill='%23F3D3C3'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./screens.css" />
+    <link rel="stylesheet" href="./screens-features.css" />
+  </head>
+  <body>
+    <header class="studio-hero">
+      <div>
+        <p class="studio-kicker">ISSUE #8 (D2) · COMPLETE UX FLOWS, EDGE STATES &amp; MICRO-COPY</p>
+        <h1 class="studio-title">The Final Third — Direction B Interactive UX Board</h1>
+        <p class="studio-subtitle">
+          Inspect all 9 screens (Public PWA <code>01</code>–<code>07</code> &amp; Private Ops PWA
+          <code>08</code>–<code>09</code>) across every edge state, viewport (<code>320px</code>,
+          <code>390px</code>, <code>1280px</code>), and motion preference using locked
+          <strong>Obsidian Moonstone &amp; Dawn Copper</strong> tokens.
+        </p>
+      </div>
+      <div class="studio-badge-row">
+        <span class="studio-meta-badge">Direction B Locked</span>
+        <span class="studio-meta-badge">320px · 390px · 1280px</span>
+        <span class="studio-meta-badge">&gt;= 44px Tap Targets</span>
+      </div>
+    </header>
+
+    <div class="studio-controls-wrap">
+      <nav class="studio-controls" aria-label="D2 UX Flow controls">
+        <div class="control-row">
+          <span class="control-label">Screen</span>
+          <div id="screen-nav-group" class="control-group" role="group" aria-label="Select screen 01 to 09"></div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">State</span>
+          <div id="state-nav-group" class="control-group" role="group" aria-label="Select edge state"></div>
+        </div>
+        <div class="control-row">
+          <div class="control-group" role="group" aria-label="Select viewport frame width">
+            <span class="control-label">Frame</span>
+            <button type="button" class="seg-btn" data-ctrl="viewport" data-val="320">320px</button>
+            <button type="button" class="seg-btn is-active" data-ctrl="viewport" data-val="390">390px</button>
+            <button type="button" class="seg-btn" data-ctrl="viewport" data-val="1280">1280px</button>
+          </div>
+          <div class="control-group" role="group" aria-label="Select motion preference">
+            <span class="control-label">Motion</span>
+            <button type="button" class="seg-btn is-active" data-ctrl="motion" data-val="false">Full</button>
+            <button type="button" class="seg-btn" data-ctrl="motion" data-val="true">Reduced</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <main id="d2-main" class="studio-main">
+      <section id="d2-stage" class="stage-panel" aria-label="Interactive screen preview"></section>
+      <aside id="d2-inspector" class="inspector-panel" aria-label="UX and accessibility specifications"></aside>
+    </main>
+
+    <div id="d2-live-announcer" class="sr-only" aria-live="polite"></div>
+    <div id="studio-toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
