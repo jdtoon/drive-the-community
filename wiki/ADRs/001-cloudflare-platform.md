@@ -33,7 +33,7 @@ All read-only and non-destructive preflight checks were executed strictly agains
 ### 2. Billing Tier & Entitlement Signals
 - **Workers Account Settings:** `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/workers/account-settings` returned `200 OK` with `default_usage_model: "standard"` and `green_compute: false`.
 - **Paid-Tier Signal:** Executing paid-gated Workers AI model `@cf/zai-org/glm-5.3` (`require_workers_paid: "true"`) succeeded `200 OK` (`3.25` neurons), and paid-adjacent endpoints (`r2`, `queues`, `hyperdrive`, `images`) all returned `200 OK`.
-- **Subscription Scope Caveat:** `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/subscriptions` returned `HTTP 403` (`code: 10000`) because the active session/OAuth token lacks the `billing:read` scope. Exact plan invoice status should be confirmed directly in the Cloudflare Dashboard before scaling production quotas.
+- **Subscription Scope Caveat:** `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/subscriptions` returned `HTTP 403` (`code: 10000`) because the active MCP OAuth connection lacks `billing:read` / `billing:write`, and Cloudflare marks `Billing Read`/`Billing Write` as `is_selectable: false` for Account Owned API Tokens. Exact invoice status remains viewable directly in the Cloudflare Dashboard if needed; operationally, Paid/Standard tier is confirmed by `default_usage_model: "standard"` and paid-gated AI/R2/D1/DO/Access checks.
 
 ### 3. D1, R2 & Durable Objects SQLite Readiness
 - **D1 (`200 OK`):** `wrangler d1 list` and `GET /d1/database` succeeded with `0` databases; Wrangler OAuth token holds `d1:write`. Ready for `C2` shard provisioning (`emea`, `apac`, `americas`, `directory-audit-db`).
@@ -52,16 +52,19 @@ Catalog search (`GET /ai/models/search`) returned `344` models. Empirical single
 
 - **Selected Primary Model (`M2`):** `@cf/meta/llama-3.1-8b-instruct-fast` (served as `@cf/meta/llama-3.1-8b-fast-v2`) with mandatory content-safety classifier system framing (`<submission>` delimiters), `response_format: { type: "json_object" }`, `temperature: 0`, and strict JSON parsing that fails safe to `flagged_review` (optionally cross-checked by `@cf/meta/llama-guard-3-8b`).
 
-### 5. Cloudflare Access (Zero Trust) Readiness & `C3`/`M3` Workaround
-- **Observed Status:** `GET /access/apps`, `/access/organizations`, and `/access/seats` all returned `HTTP 403` (`code: 9999`, `access.api.error.not_enabled`: *"Access is not enabled. Visit the Access dashboard at `https://dash.cloudflare.com/` and click the 'Enable Access' button."*).
-- **Required Manual Prerequisite (Before `M3` Live Deployment):** An account owner must open Cloudflare Zero Trust in the dashboard for `5732073e8e2929e69b8ee7b47b5734fb` and click **`Enable Access`** (the Zero Trust Free plan supports up to 50 users).
-- **Concrete `C3` / `M3` Workaround:** Neither `C3` (infrastructure & gateway scaffolding) nor `M3` local/CI verification is blocked. `services/ops-gateway` must implement full server-side Access JWT validation (`aud`, `iss`, and JWKS signature verification) with `Cache-Control: no-store`, and verify rejection/acceptance locally and in CI using signed test keypairs and test JWT fixtures until Zero Trust is toggled on for live staging deployment.
+### 5. Cloudflare Access (Zero Trust) Readiness — Enabled (`2026-12-08`)
+- **Initial Preflight (`2026-12-07`):** `GET /access/apps` and `/access/organizations` returned `HTTP 403` (`code: 9999`, `access.api.error.not_enabled`).
+- **Enabled via Cloudflare API (`2026-12-08`):** `POST /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/organizations` succeeded (`200 OK`), creating the Zero Trust organization:
+  - **Organization Name:** `The Final Third`
+  - **Auth Domain:** `drivethecommunity.cloudflareaccess.com`
+- **Post-Enablement Verification:** `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/organizations` (`200 OK`) and `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/apps` (`200 OK`, `0` apps) confirm Access is live and ready for `C3` / `M3` live deployment. Local/CI tests still validate `services/ops-gateway` JWT `aud`/`iss`/JWKS verification using deterministic test keypairs.
 
-### 6. GitHub Actions CI (`F3`) Secret & API Token Scope Requirements
-- **Current Repo Secrets (`jdtoon/drive-the-community`):** `0` configured secrets (`CLOUDFLARE_API_TOKEN` is missing; `.github/workflows/deploy-staging.yml` safely skips live deployment until added).
-- **Required Token Scoping:** Create a dedicated Cloudflare API Token scoped **strictly** to account `5732073e8e2929e69b8ee7b47b5734fb` (never `dfd8...`) and store it as repository secret `CLOUDFLARE_API_TOKEN` in `F3`:
-  - **Account Permissions (Core Deploy & Provisioning):** `Workers Scripts:Edit`, `D1:Edit`, `R2:Edit`, `Workers AI:Read` (or `Edit`), `Account Settings:Read`
-  - **Account Zero Trust Permissions (Once Access is enabled for `M3`):** `Access: Organizations, Identity Providers, and Groups:Read`, `Access: Apps and Policies:Edit`
-  - **Optional (Billing Verification):** `Billing:Read` (only if automated plan checks are added later; not required for deploys).
+### 6. GitHub Actions CI (`F3`) Secret & Account API Token — Configured (`2026-12-08`)
+- **Account Owned API Token Created (`2026-12-08`):** `drive-the-community-ci-deploy` (Token ID `800176cd05ae6e8180c4ce317e9870d4`, suffix `...f05f`, verified `status: "active"` via `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/tokens/verify` and scoped `wrangler d1 list` / `wrangler r2 bucket list`).
+- **Strict Account Pinning:** Scoped exclusively to `com.cloudflare.api.account.5732073e8e2929e69b8ee7b47b5734fb` (zero access to `dfd8...`).
+- **Granted Least-Privilege Permission Groups:**
+  - `Workers Scripts Write`, `D1 Write`, `Workers R2 Storage Write`, `Workers AI Write`, `Workers Observability Write`, `Account Settings Read`
+  - `Access: Organizations, Identity Providers, and Groups Read`, `Access: Apps and Policies Write`
+- **GitHub Secret Configured:** Stored as repository secret `CLOUDFLARE_API_TOKEN` on `jdtoon/drive-the-community` (inherited by `staging` and `production` environments in `.github/workflows/deploy-staging.yml` and `.github/workflows/promote-production.yml`).
 
 Full redacted CLI/MCP verification outputs are archived in [docs/evidence/C1/proof.md](../../docs/evidence/C1/proof.md).

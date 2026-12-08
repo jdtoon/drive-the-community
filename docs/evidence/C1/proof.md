@@ -27,7 +27,7 @@
 |---|---|---|---|
 | Workers settings | `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/workers/account-settings` | `200 OK` | `default_usage_model: "standard"`, `green_compute: false` |
 | Paid-gated AI model | `@cf/zai-org/glm-5.3` (`require_workers_paid: "true"`) | `200 OK` | Executed successfully (`3.25` neurons); paid-adjacent APIs (`r2`, `queues`, `hyperdrive`, `images`) all returned `200 OK` |
-| Subscriptions API | `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/subscriptions` | `403` (`10000`) | Active token/MCP session lacks `billing:read` / `billing:write` scope; confirm invoice plan directly in Cloudflare Dashboard |
+| Subscriptions API | `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/subscriptions` | `403` (`10000`) | Active MCP OAuth session lacks `billing:read` / `billing:write` scope, and Cloudflare marks `Billing Read`/`Billing Write` as `is_selectable: false` for Account Owned API Tokens; invoice plan remains viewable in Cloudflare Dashboard if needed |
 
 ---
 
@@ -81,25 +81,22 @@ Catalog query (`GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/ai/models/search`
 
 ---
 
-## 5. Cloudflare Access (Zero Trust) Readiness & Workaround
+## 5. Cloudflare Access (Zero Trust) Enablement & Verification (`2026-12-08`)
 
-| Endpoint | Status | Error Code & Message |
+| Endpoint | Status | Redacted Result |
 |---|---|---|
-| `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/apps` | `403` | `9999`: `access.api.error.not_enabled` — *"Access is not enabled. Visit the Access dashboard at `https://dash.cloudflare.com/` and click the 'Enable Access' button."* |
-| `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/organizations` | `403` | `9999`: `access.api.error.not_enabled` |
-| `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/seats` | `403` | `9999`: `access.api.error.not_enabled` |
-
-- **Manual Prerequisite Before `M3` Live Deploy:** Account owner clicks **`Enable Access`** in Cloudflare Zero Trust Dashboard for `5732073e8e2929e69b8ee7b47b5734fb` (`teams_free` supports up to 50 users).
-- **`C3`/`M3` Concrete Workaround:** Implement full server-side Access JWT verification (`aud`, `iss`, JWKS signature check) and `Cache-Control: no-store` in `services/ops-gateway`, verified locally and in CI using signed test keypairs and JWT fixtures until Zero Trust is enabled for live staging deployment.
+| `POST /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/organizations` | `200 OK` | Created Zero Trust organization `The Final Third` (`auth_domain: "drivethecommunity.cloudflareaccess.com"`) |
+| `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/organizations` | `200 OK` | `name: "The Final Third"`, `auth_domain: "drivethecommunity.cloudflareaccess.com"` |
+| `GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/access/apps` | `200 OK` | `[]` (`0` apps; ready for `C3` / `M3` Access app & policy provisioning) |
 
 ---
 
-## 6. GitHub Actions CI (`F3`) Secret & API Token Scopes
+## 6. GitHub Actions CI (`F3`) Secret & Account API Token (`2026-12-08`)
 
-- `gh secret list --repo jdtoon/drive-the-community`: `0` secrets configured (`CLOUDFLARE_API_TOKEN` not yet set; `.github/workflows/deploy-staging.yml` skips live deploy until configured).
-- **Required `CLOUDFLARE_API_TOKEN` Scopes (strictly pinned to account `5732073e8e2929e69b8ee7b47b5734fb`):**
-  - Core Deploy & Provisioning: `Workers Scripts:Edit`, `D1:Edit`, `R2:Edit`, `Workers AI:Read` (or `Edit`), `Account Settings:Read`
-  - Zero Trust (once Access enabled for `M3`): `Access: Organizations, Identity Providers, and Groups:Read`, `Access: Apps and Policies:Edit`
+- **Cloudflare Account API Token:** Created `drive-the-community-ci-deploy` (ID `800176cd05ae6e8180c4ce317e9870d4`, suffix `...f05f`, value redacted) scoped **strictly** to `com.cloudflare.api.account.5732073e8e2929e69b8ee7b47b5734fb`:
+  - `Workers Scripts Write`, `D1 Write`, `Workers R2 Storage Write`, `Workers AI Write`, `Workers Observability Write`, `Account Settings Read`, `Access: Organizations, Identity Providers, and Groups Read`, `Access: Apps and Policies Write`
+- **Token Verification (`GET /accounts/5732073e8e2929e69b8ee7b47b5734fb/tokens/verify`):** `200 OK` (`status: "active"`), and `pnpm exec wrangler d1 list` + `pnpm exec wrangler r2 bucket list` with the token exited `0`.
+- **GitHub Secret (`gh secret list --repo jdtoon/drive-the-community`):** `CLOUDFLARE_API_TOKEN` configured at `2026-12-08T05:00:23Z` (inherited by `staging` and `production` environments).
 
 ---
 
