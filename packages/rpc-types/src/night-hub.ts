@@ -51,11 +51,24 @@ export const activeCityBeaconSchema = z.object({
 });
 export type ActiveCityBeacon = z.infer<typeof activeCityBeaconSchema>;
 
+export const globeRecentArcSchema = z.object({
+  type: z.enum(["dua", "ameen"]),
+  fromCity: cityLabelSchema,
+  fromLat: latSchema,
+  fromLon: lonSchema,
+  toCity: cityLabelSchema,
+  toLat: latSchema,
+  toLon: lonSchema,
+  ts: isoDatetimeSchema,
+});
+export type GlobeRecentArc = z.infer<typeof globeRecentArcSchema>;
+
 export const globePresenceSnapshotSchema = z.object({
   totalLightsAwake: z.number().int().min(0),
   activeCitiesCount: z.number().int().min(0),
   beacons: z.array(activeCityBeaconSchema),
   recentArcsCount: z.number().int().min(0),
+  recentArcs: z.array(globeRecentArcSchema).max(36).optional(),
   updatedAt: isoDatetimeSchema,
 });
 export type GlobePresenceSnapshot = z.infer<typeof globePresenceSnapshotSchema>;

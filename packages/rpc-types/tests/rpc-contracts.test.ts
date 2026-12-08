@@ -12,6 +12,8 @@ import {
   evaluateSubmissionOutputSchema,
   FLAG_REASONS,
   flagRequestSchema,
+  globePresenceSnapshotSchema,
+  globeRecentArcSchema,
   latSchema,
   lonSchema,
   lookupReceiptsSchema,
@@ -328,6 +330,97 @@ describe("EvaluateSubmissionOutput & SubmitDuaResponse 4-variant unions", () => 
       }
     }
     expect(seen).toEqual(new Set(ADAB_DECISION_KINDS));
+  });
+});
+
+describe("NightHub globe recent arcs & snapshot schemas", () => {
+  it("validates globeRecentArcSchema and strips extraneous fields", () => {
+    const parsed = globeRecentArcSchema.parse({
+      type: "dua",
+      fromCity: "Makkah",
+      fromLat: 21.4225,
+      fromLon: 39.8262,
+      toCity: "Cairo",
+      toLat: 30.0444,
+      toLon: 31.2357,
+      ts: "2026-12-08T03:00:00.000Z",
+      text: "should-be-stripped",
+    });
+
+    expect(parsed).toEqual({
+      type: "dua",
+      fromCity: "Makkah",
+      fromLat: 21.4225,
+      fromLon: 39.8262,
+      toCity: "Cairo",
+      toLat: 30.0444,
+      toLon: 31.2357,
+      ts: "2026-12-08T03:00:00.000Z",
+    });
+    expect("text" in parsed).toBe(false);
+
+    expect(
+      globeRecentArcSchema.safeParse({
+        type: "other",
+        fromCity: "Makkah",
+        fromLat: 21.4225,
+        fromLon: 39.8262,
+        toCity: "Cairo",
+        toLat: 30.0444,
+        toLon: 31.2357,
+        ts: "2026-12-08T03:00:00.000Z",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("supports globePresenceSnapshotSchema with or without recentArcs and caps at 36", () => {
+    const legacySnapshot = globePresenceSnapshotSchema.safeParse({
+      totalLightsAwake: 42,
+      activeCitiesCount: 1,
+      beacons: [
+        {
+          cityLabel: "Makkah",
+          shard: "emea",
+          lat: 21.4225,
+          lon: 39.8262,
+          activeCount: 12,
+        },
+      ],
+      recentArcsCount: 0,
+      updatedAt: "2026-12-08T03:00:00.000Z",
+    });
+    expect(legacySnapshot.success).toBe(true);
+
+    const sampleArc = {
+      type: "ameen" as const,
+      fromCity: "Jakarta",
+      fromLat: -6.2088,
+      fromLon: 106.8456,
+      toCity: "Makkah",
+      toLat: 21.4225,
+      toLon: 39.8262,
+      ts: "2026-12-08T03:01:00.000Z",
+    };
+
+    const withArcs = globePresenceSnapshotSchema.safeParse({
+      totalLightsAwake: 42,
+      activeCitiesCount: 1,
+      beacons: [],
+      recentArcsCount: 1,
+      recentArcs: [sampleArc],
+      updatedAt: "2026-12-08T03:01:00.000Z",
+    });
+    expect(withArcs.success).toBe(true);
+
+    const oversized = globePresenceSnapshotSchema.safeParse({
+      totalLightsAwake: 42,
+      activeCitiesCount: 1,
+      beacons: [],
+      recentArcsCount: 37,
+      recentArcs: Array.from({ length: 37 }, () => sampleArc),
+      updatedAt: "2026-12-08T03:01:00.000Z",
+    });
+    expect(oversized.success).toBe(false);
   });
 });
 
