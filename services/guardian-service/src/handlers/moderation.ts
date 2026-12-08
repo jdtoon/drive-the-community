@@ -1,6 +1,8 @@
 import { AppError, fromShardRoutingError } from "@final-third/errors";
 import {
   type AuditEvent,
+  type GetTelemetrySummaryInput,
+  getTelemetrySummaryInputSchema,
   type ListAuditEventsInput,
   type ListAuditEventsOutput,
   type ListReviewQueueInput,
@@ -11,10 +13,11 @@ import {
   type RecordModDecisionOutput,
   type ReviewQueueItem,
   recordModDecisionInputSchema,
+  type TelemetrySummary,
 } from "@final-third/rpc-types";
 import { type DuaId, makeDuaId, shardFromDuaId } from "@final-third/shard-router";
 import { sha256Hex } from "../crypto/hash.js";
-import { insertAuditEvent, queryAuditEvents } from "../db/audit.js";
+import { insertAuditEvent, queryAuditEvents, queryTelemetryCounts24h } from "../db/audit.js";
 import {
   queryModerationQueue,
   resolveModerationQueueItem,
@@ -24,6 +27,7 @@ import {
   canonicalizeIsoUtc,
   decodeKeysetCursor,
   encodeKeysetCursor,
+  epochMsToIso,
   parseRpcInput,
   resolveAuditDb,
 } from "../db/validation.js";
@@ -31,9 +35,14 @@ import type { GuardianServiceEnv } from "../env.js";
 
 const DEFAULT_PAGE_LIMIT = 25;
 const MODERATOR_RULE_VERSION = "guardian-moderator-v1";
+const TELEMETRY_WINDOW_MS = 86_400_000;
 
 export interface ModerationHandlerDeps {
   readonly generateId: () => string;
+}
+
+export interface TelemetryHandlerDeps {
+  readonly now: () => Date;
 }
 
 export async function handleListReviewQueue(
@@ -108,6 +117,14 @@ export async function handleRecordModDecision(
   if (existing === null) {
     throw AppError.notFound("Moderation queue item not found.");
   }
+  if (existing.status !== "pending") {
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      status: 409,
+      humanMessage: "Moderation queue item has already been resolved.",
+      details: { queueItemId: parsed.queueItemId },
+    });
+  }
 
   const moderatorHash = await sha256Hex(parsed.moderatorId);
   const changes = await resolveModerationQueueItem(db, {
@@ -120,7 +137,12 @@ export async function handleRecordModDecision(
   });
 
   if (changes === 0) {
-    throw AppError.notFound("Moderation queue item not found.");
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      status: 409,
+      humanMessage: "Moderation queue item has already been resolved.",
+      details: { queueItemId: parsed.queueItemId },
+    });
   }
 
   const auditEventId = deps.generateId();
@@ -187,5 +209,31 @@ export async function handleListAuditEvents(
   return {
     items,
     nextCursor,
+  };
+}
+
+export async function handleGetTelemetrySummary(
+  env: GuardianServiceEnv,
+  input: GetTelemetrySummaryInput | undefined,
+  deps: TelemetryHandlerDeps,
+): Promise<TelemetrySummary> {
+  const parsed = parseRpcInput(getTelemetrySummaryInputSchema, input ?? {}, "getTelemetrySummary");
+  const db = resolveAuditDb(env);
+  const endMs = deps.now().getTime();
+  const windowEndIso = epochMsToIso(endMs);
+  const windowStartIso = epochMsToIso(endMs - TELEMETRY_WINDOW_MS);
+
+  const row = await queryTelemetryCounts24h(db, windowStartIso, windowEndIso, parsed.shard);
+
+  return {
+    approved: row.approved,
+    softRejected: row.soft_rejected,
+    flaggedReview: row.flagged_review,
+    crisisIntercept: row.crisis_intercept,
+    modApprove: row.mod_approve,
+    modRemove: row.mod_remove,
+    modCrisisHold: row.mod_crisis_hold,
+    windowStartIso,
+    windowEndIso,
   };
 }

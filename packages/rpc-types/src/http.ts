@@ -106,3 +106,13 @@ export const healthResponseSchema = z.object({
   env: z.string().min(1),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+export const opsRoleSchema = z.enum(["moderator", "auditor"]);
+export type OpsRole = z.infer<typeof opsRoleSchema>;
+
+export const opsSessionResponseSchema = z.object({
+  authenticated: z.literal(true),
+  role: opsRoleSchema,
+  subjectLabel: z.string().min(1),
+});
+export type OpsSessionResponse = z.infer<typeof opsSessionResponseSchema>;

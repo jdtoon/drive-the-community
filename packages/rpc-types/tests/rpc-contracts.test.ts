@@ -12,6 +12,7 @@ import {
   evaluateSubmissionOutputSchema,
   FLAG_REASONS,
   flagRequestSchema,
+  getTelemetrySummaryInputSchema,
   globePresenceSnapshotSchema,
   globeRecentArcSchema,
   latSchema,
@@ -19,11 +20,13 @@ import {
   lookupReceiptsSchema,
   MODERATION_RESOLUTIONS,
   modDecisionSchema,
+  opsSessionResponseSchema,
   regionControlSchema,
   type SubmitDuaResponse,
   sha256HexSchema,
   submitDuaRequestSchema,
   submitDuaResponseSchema,
+  telemetryCountsSchema,
 } from "../src/index.js";
 
 const SAMPLE_HASH_A = "a".repeat(64);
@@ -421,6 +424,64 @@ describe("NightHub globe recent arcs & snapshot schemas", () => {
       updatedAt: "2026-12-08T03:01:00.000Z",
     });
     expect(oversized.success).toBe(false);
+  });
+});
+
+describe("Ops telemetry & session schemas", () => {
+  it("validates telemetryCountsSchema, getTelemetrySummaryInputSchema & opsSessionResponseSchema", () => {
+    expect(getTelemetrySummaryInputSchema.safeParse({}).success).toBe(true);
+    expect(getTelemetrySummaryInputSchema.safeParse({ shard: "emea" }).success).toBe(true);
+    expect(getTelemetrySummaryInputSchema.safeParse({ shard: "bad" }).success).toBe(false);
+
+    expect(
+      telemetryCountsSchema.safeParse({
+        approved: 12,
+        softRejected: 3,
+        flaggedReview: 2,
+        crisisIntercept: 1,
+        modApprove: 1,
+        modRemove: 1,
+        modCrisisHold: 0,
+        windowStartIso: "2026-12-07T03:00:00.000Z",
+        windowEndIso: "2026-12-08T03:00:00.000Z",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      telemetryCountsSchema.safeParse({
+        approved: -1,
+        softRejected: 0,
+        flaggedReview: 0,
+        crisisIntercept: 0,
+        modApprove: 0,
+        modRemove: 0,
+        modCrisisHold: 0,
+        windowStartIso: "2026-12-07T03:00:00.000Z",
+        windowEndIso: "2026-12-08T03:00:00.000Z",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      opsSessionResponseSchema.safeParse({
+        authenticated: true,
+        role: "moderator",
+        subjectLabel: "mod_7565ed13",
+      }).success,
+    ).toBe(true);
+    expect(
+      opsSessionResponseSchema.safeParse({
+        authenticated: true,
+        role: "auditor",
+        subjectLabel: "aud_12345678",
+      }).success,
+    ).toBe(true);
+    expect(
+      opsSessionResponseSchema.safeParse({
+        authenticated: false,
+        role: "moderator",
+        subjectLabel: "mod_1",
+      }).success,
+    ).toBe(false);
   });
 });
 

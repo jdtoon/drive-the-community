@@ -3,6 +3,7 @@ import { listReviewQueueInputSchema, modDecisionSchema } from "@final-third/rpc-
 import { shardFromDuaId } from "@final-third/shard-router";
 import { Hono } from "hono";
 import { z } from "zod";
+import { requireModeratorRole } from "../access-auth.js";
 import type { OpsHonoContext } from "../cors.js";
 import { getDuaService, getGuardianService, invokeRpc } from "../rpc-clients.js";
 import { formatZodIssues, validateJson } from "../validation.js";
@@ -35,58 +36,63 @@ export function createQueueRoutes(now: () => Date): Hono<OpsHonoContext> {
     return c.json(queue, 200);
   });
 
-  app.post("/ops/api/queue/:id/decision", validateJson(modDecisionSchema), async (c) => {
-    const parsedId = queueItemIdSchema.safeParse(c.req.param("id"));
-    if (!parsedId.success) {
-      throw AppError.validation("Invalid queue item ID.");
-    }
-    const queueItemId = parsedId.data;
-    const body = c.req.valid("json");
+  app.post(
+    "/ops/api/queue/:id/decision",
+    requireModeratorRole(),
+    validateJson(modDecisionSchema),
+    async (c) => {
+      const parsedId = queueItemIdSchema.safeParse(c.req.param("id"));
+      if (!parsedId.success) {
+        throw AppError.validation("Invalid queue item ID.");
+      }
+      const queueItemId = parsedId.data;
+      const body = c.req.valid("json");
 
-    const duaShard = shardFromDuaId(body.duaId);
-    if (!duaShard.ok) {
-      throw fromShardRoutingError(duaShard.error);
-    }
-    if (duaShard.value !== body.shard) {
-      throw AppError.shardRouting("Dua ID shard prefix does not match target shard.", {
-        expectedShard: duaShard.value,
-        providedShard: body.shard,
-      });
-    }
+      const duaShard = shardFromDuaId(body.duaId);
+      if (!duaShard.ok) {
+        throw fromShardRoutingError(duaShard.error);
+      }
+      if (duaShard.value !== body.shard) {
+        throw AppError.shardRouting("Dua ID shard prefix does not match target shard.", {
+          expectedShard: duaShard.value,
+          providedShard: body.shard,
+        });
+      }
 
-    const moderatorId = c.get("moderatorId");
-    if (moderatorId === undefined || moderatorId.length === 0) {
-      throw AppError.unauthorized("Missing authenticated moderator identity.");
-    }
+      const moderatorId = c.get("moderatorId");
+      if (moderatorId === undefined || moderatorId.length === 0) {
+        throw AppError.unauthorized("Missing authenticated moderator identity.");
+      }
 
-    const decidedAt = now().toISOString();
-    const guardian = getGuardianService(c.env);
-    const decision = await invokeRpc("GUARDIAN_SERVICE", () =>
-      guardian.recordModDecision({
-        queueItemId,
-        duaId: body.duaId,
-        shard: body.shard,
-        resolution: body.resolution,
-        moderatorId,
-        reasonNote: body.reasonNote,
-        decidedAt,
-      }),
-    );
+      const decidedAt = now().toISOString();
+      const guardian = getGuardianService(c.env);
+      const decision = await invokeRpc("GUARDIAN_SERVICE", () =>
+        guardian.recordModDecision({
+          queueItemId,
+          duaId: body.duaId,
+          shard: body.shard,
+          resolution: body.resolution,
+          moderatorId,
+          reasonNote: body.reasonNote,
+          decidedAt,
+        }),
+      );
 
-    const duaService = getDuaService(c.env);
-    const resolution = await invokeRpc("DUA_SERVICE", () =>
-      duaService.resolveModerationItem({
-        duaId: body.duaId,
-        shard: body.shard,
-        resolution: body.resolution,
-        moderatorId,
-        reasonNote: body.reasonNote,
-        resolvedAt: decidedAt,
-      }),
-    );
+      const duaService = getDuaService(c.env);
+      const resolution = await invokeRpc("DUA_SERVICE", () =>
+        duaService.resolveModerationItem({
+          duaId: body.duaId,
+          shard: body.shard,
+          resolution: body.resolution,
+          moderatorId,
+          reasonNote: body.reasonNote,
+          resolvedAt: decidedAt,
+        }),
+      );
 
-    return c.json({ decision, resolution }, 200);
-  });
+      return c.json({ decision, resolution }, 200);
+    },
+  );
 
   return app;
 }

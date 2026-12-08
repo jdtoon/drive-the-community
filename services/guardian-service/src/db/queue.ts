@@ -166,7 +166,7 @@ export async function resolveModerationQueueItem(
          resolved_at = ?,
          resolved_by = ?,
          preview_text = '[resolved]'
-       WHERE id = ? AND region_shard = ?`,
+       WHERE id = ? AND region_shard = ? AND status = 'pending'`,
     )
     .bind(
       params.resolution,

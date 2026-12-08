@@ -51,6 +51,17 @@ function createMockOpsEnv(overrides?: Partial<OpsGatewayEnv>) {
       items: [],
       nextCursor: null,
     })),
+    getTelemetrySummary: vi.fn<GuardianServiceRpc["getTelemetrySummary"]>(async () => ({
+      approved: 14,
+      softRejected: 3,
+      flaggedReview: 2,
+      crisisIntercept: 1,
+      modApprove: 1,
+      modRemove: 1,
+      modCrisisHold: 0,
+      windowStartIso: "2026-12-07T03:00:00.000Z",
+      windowEndIso: FIXED_NOW.toISOString(),
+    })),
     getRegionControls: vi.fn<GuardianServiceRpc["getRegionControls"]>(async () => ({
       controls: {
         emea: {
@@ -146,11 +157,23 @@ async function createAccessKeyFixture() {
     iss?: string;
     aud?: string;
     sub?: string;
+    email?: string;
+    role?: string;
+    groups?: string[];
     expOffsetSec?: number;
     signingKey?: CryptoKey;
   }): Promise<string> => {
     const nowSec = Math.floor(Date.now() / 1000);
-    return new SignJWT({ email: "moderator@example.org" })
+    const claims: Record<string, unknown> = {
+      email: opts?.email ?? "moderator@example.org",
+    };
+    if (opts?.role !== undefined) {
+      claims.role = opts.role;
+    }
+    if (opts?.groups !== undefined) {
+      claims.groups = opts.groups;
+    }
+    return new SignJWT(claims)
       .setProtectedHeader({ alg: "RS256", kid: "access-key-1" })
       .setIssuer(opts?.iss ?? ACCESS_ISSUER)
       .setAudience(opts?.aud ?? ACCESS_AUD)
@@ -349,6 +372,156 @@ describe("ops-gateway Cloudflare Access JWT verification & /ops/api/* routes", (
     expect(guardianService.setRegionControl).toHaveBeenCalledWith(
       expect.objectContaining({ shard: "emea", slowMode: true, moderatorId: "mod-verified-7" }),
     );
+    expect(queueRes.headers.get("vary")).toContain("Cf-Access-Jwt-Assertion");
+
+    const telemetryRes = await app.request(
+      "/ops/api/telemetry?shard=emea",
+      { headers: { "Cf-Access-Jwt-Assertion": jwt } },
+      env,
+    );
+    expect(telemetryRes.status).toBe(200);
+    assertOpsSecurityHeaders(telemetryRes);
+    expect(telemetryRes.headers.get("vary")).toContain("Cf-Access-Jwt-Assertion");
+    expect(await telemetryRes.json()).toEqual({
+      approved: 14,
+      softRejected: 3,
+      flaggedReview: 2,
+      crisisIntercept: 1,
+      modApprove: 1,
+      modRemove: 1,
+      modCrisisHold: 0,
+      windowStartIso: "2026-12-07T03:00:00.000Z",
+      windowEndIso: FIXED_NOW.toISOString(),
+    });
+    expect(guardianService.getTelemetrySummary).toHaveBeenCalledWith({ shard: "emea" });
+
+    const sessionRes = await app.request(
+      "/ops/api/session",
+      { headers: { "Cf-Access-Jwt-Assertion": jwt } },
+      env,
+    );
+    expect(sessionRes.status).toBe(200);
+    assertOpsSecurityHeaders(sessionRes);
+    const sessionBody = (await sessionRes.json()) as {
+      authenticated: boolean;
+      role: string;
+      subjectLabel: string;
+    };
+    expect(sessionBody.authenticated).toBe(true);
+    expect(sessionBody.role).toBe("moderator");
+    expect(sessionBody.subjectLabel).toMatch(/^mod_[0-9a-f]{8}$/);
+    expect(JSON.stringify(sessionBody)).not.toContain("moderator@example.org");
+    expect(JSON.stringify(sessionBody)).not.toContain("mod-verified-7");
+  });
+
+  it("enforces fail-closed MODERATOR_SUBJECTS sha256 allowlist, Vary on errors, and 403 on auditor writes", async () => {
+    const { getKey, signToken } = await createAccessKeyFixture();
+    // SHA-256 of "moderator@example.org"
+    const digestBuf = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode("moderator@example.org"),
+    );
+    const emailSha256 = Array.from(new Uint8Array(digestBuf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    const { env, guardianService, duaService } = createMockOpsEnv({
+      ACCESS_AUD: `${ACCESS_AUD}, secondary-aud-002`,
+      MODERATOR_SUBJECTS: `sha256:${emailSha256}`,
+    });
+    const app = createOpsApp({ now: () => FIXED_NOW, getKey, log: () => undefined });
+
+    // Unauthenticated error on /ops/api/* includes Vary: Cf-Access-Jwt-Assertion
+    const unauthRes = await app.request(
+      "/ops/api/session",
+      { headers: { Origin: ALLOWED_ORIGIN } },
+      env,
+    );
+    expect(unauthRes.status).toBe(401);
+    assertOpsSecurityHeaders(unauthRes);
+    expect(unauthRes.headers.get("vary")).toContain("Cf-Access-Jwt-Assertion");
+    expect(unauthRes.headers.get("vary")).toContain("Origin");
+
+    // Allowlisted moderator email matches sha256 digest & secondary aud
+    const modJwt = await signToken({
+      aud: "secondary-aud-002",
+      sub: "opaque-sub-1",
+      email: "MODERATOR@example.org",
+    });
+    const modSessionRes = await app.request(
+      "/ops/api/session",
+      { headers: { "Cf-Access-Jwt-Assertion": modJwt } },
+      env,
+    );
+    expect(modSessionRes.status).toBe(200);
+    expect(((await modSessionRes.json()) as { role: string }).role).toBe("moderator");
+
+    // Non-allowlisted subject fails closed to "auditor"
+    const auditorJwt = await signToken({
+      sub: "judge-sub-9",
+      email: "judge@example.org",
+    });
+    const audSessionRes = await app.request(
+      "/ops/api/session",
+      { headers: { "Cf-Access-Jwt-Assertion": auditorJwt } },
+      env,
+    );
+    expect(audSessionRes.status).toBe(200);
+    const audSessionBody = (await audSessionRes.json()) as { role: string; subjectLabel: string };
+    expect(audSessionBody.role).toBe("auditor");
+    expect(audSessionBody.subjectLabel).toMatch(/^aud_[0-9a-f]{8}$/);
+
+    // Auditor can read telemetry & audit & queue
+    const audReadRes = await app.request(
+      "/ops/api/telemetry",
+      { headers: { "Cf-Access-Jwt-Assertion": auditorJwt } },
+      env,
+    );
+    expect(audReadRes.status).toBe(200);
+
+    // Auditor is rejected with 403 on mutating routes
+    const audDecisionRes = await app.request(
+      "/ops/api/queue/q_01JXYZ/decision",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Cf-Access-Jwt-Assertion": auditorJwt,
+        },
+        body: JSON.stringify({
+          duaId: "emea_01JABCDEF123456",
+          shard: "emea",
+          resolution: "approve",
+          reasonNote: "Auditor should not be able to approve.",
+        }),
+      },
+      env,
+    );
+    expect(audDecisionRes.status).toBe(403);
+    assertOpsSecurityHeaders(audDecisionRes);
+    expect(audDecisionRes.headers.get("vary")).toContain("Cf-Access-Jwt-Assertion");
+
+    const audControlRes = await app.request(
+      "/ops/api/controls/emea",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Cf-Access-Jwt-Assertion": auditorJwt,
+        },
+        body: JSON.stringify({
+          slowMode: true,
+          paused: false,
+          reasonNote: "Auditor should not be able to mutate controls.",
+        }),
+      },
+      env,
+    );
+    expect(audControlRes.status).toBe(403);
+    assertOpsSecurityHeaders(audControlRes);
+    expect(guardianService.recordModDecision).not.toHaveBeenCalled();
+    expect(duaService.resolveModerationItem).not.toHaveBeenCalled();
+    expect(guardianService.setRegionControl).not.toHaveBeenCalled();
   });
 });
 

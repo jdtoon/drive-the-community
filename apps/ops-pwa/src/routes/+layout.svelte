@@ -9,10 +9,18 @@
 {@render children()}
 
 <style>
+  :global(*, *::before, *::after) {
+    box-sizing: border-box;
+  }
+
   :global(html, body) {
     margin: 0;
-    background: var(--ft-color-bg, canvas);
-    color: var(--ft-color-text, canvastext);
-    font-family: var(--ft-font-sans, system-ui, sans-serif);
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
   }
 </style>

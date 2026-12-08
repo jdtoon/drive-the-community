@@ -10,7 +10,12 @@ import { createAuditRoutes } from "./routes/audit.js";
 import { createControlsRoutes } from "./routes/controls.js";
 import { createOpsHealthRoutes } from "./routes/health.js";
 import { createQueueRoutes } from "./routes/queue.js";
-import { applyOpsSecurityHeaders, OPS_SECURITY_HEADERS } from "./security-headers.js";
+import { createTelemetryRoutes } from "./routes/telemetry.js";
+import {
+  applyOpsSecurityHeaders,
+  mergeVaryHeader,
+  OPS_SECURITY_HEADERS,
+} from "./security-headers.js";
 
 export interface OpsAppDeps {
   readonly now?: () => Date;
@@ -42,16 +47,24 @@ export function createOpsApp(deps: OpsAppDeps = {}): Hono<OpsHonoContext> {
 
     c.set("requestId", requestId);
 
+    const shouldVaryAccessJwt = c.req.path.startsWith("/ops/api/") && c.req.method !== "OPTIONS";
+
     try {
       await next();
     } finally {
       try {
         applyOpsSecurityHeaders(c.res.headers);
         c.res.headers.set("X-Request-Id", requestId);
+        if (shouldVaryAccessJwt) {
+          mergeVaryHeader(c.res.headers, "Cf-Access-Jwt-Assertion");
+        }
       } catch {
         const cloned = new Headers(c.res.headers);
         applyOpsSecurityHeaders(cloned);
         cloned.set("X-Request-Id", requestId);
+        if (shouldVaryAccessJwt) {
+          mergeVaryHeader(cloned, "Cf-Access-Jwt-Assertion");
+        }
         c.res = new Response(c.res.body, {
           status: c.res.status,
           statusText: c.res.statusText,
@@ -91,26 +104,33 @@ export function createOpsApp(deps: OpsAppDeps = {}): Hono<OpsHonoContext> {
 
   app.route("/", createQueueRoutes(now));
   app.route("/", createAuditRoutes());
+  app.route("/", createTelemetryRoutes());
   app.route("/", createControlsRoutes(now));
 
   app.notFound((c) => {
     const requestId = c.get("requestId") || generateId();
     c.set("errorCode", "NOT_FOUND");
-    const headers: Record<string, string> = {
+    const headers = new Headers({
       ...OPS_SECURITY_HEADERS,
       ...(c.get("corsHeaders") ?? {}),
       "X-Request-Id": requestId,
-    };
+    });
+    if (c.req.path.startsWith("/ops/api/") && c.req.method !== "OPTIONS") {
+      mergeVaryHeader(headers, "Cf-Access-Jwt-Assertion");
+    }
     return toErrorResponse(AppError.notFound("Route not found."), { requestId, headers });
   });
 
   app.onError((err, c) => {
     const requestId = c.get("requestId") || generateId();
-    const headers: Record<string, string> = {
+    const headers = new Headers({
       ...OPS_SECURITY_HEADERS,
       ...(c.get("corsHeaders") ?? {}),
       "X-Request-Id": requestId,
-    };
+    });
+    if (c.req.path.startsWith("/ops/api/") && c.req.method !== "OPTIONS") {
+      mergeVaryHeader(headers, "Cf-Access-Jwt-Assertion");
+    }
 
     let normalizedError: unknown = err;
     if (err instanceof HTTPException && err.status === 400) {

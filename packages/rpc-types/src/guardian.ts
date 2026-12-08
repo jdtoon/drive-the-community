@@ -150,11 +150,30 @@ export const setRegionControlInputSchema = z.object({
 });
 export type SetRegionControlInput = z.infer<typeof setRegionControlInputSchema>;
 
+export const getTelemetrySummaryInputSchema = z.object({
+  shard: regionShardSchema.optional(),
+});
+export type GetTelemetrySummaryInput = z.infer<typeof getTelemetrySummaryInputSchema>;
+
+export const telemetryCountsSchema = z.object({
+  approved: z.number().int().min(0),
+  softRejected: z.number().int().min(0),
+  flaggedReview: z.number().int().min(0),
+  crisisIntercept: z.number().int().min(0),
+  modApprove: z.number().int().min(0),
+  modRemove: z.number().int().min(0),
+  modCrisisHold: z.number().int().min(0),
+  windowStartIso: isoDatetimeSchema,
+  windowEndIso: isoDatetimeSchema,
+});
+export type TelemetrySummary = z.infer<typeof telemetryCountsSchema>;
+
 export interface GuardianServiceRpc {
   evaluateSubmission(input: EvaluateSubmissionInput): Promise<EvaluateSubmissionOutput>;
   listReviewQueue(input: ListReviewQueueInput): Promise<ListReviewQueueOutput>;
   recordModDecision(input: RecordModDecisionInput): Promise<RecordModDecisionOutput>;
   listAuditEvents(input: ListAuditEventsInput): Promise<ListAuditEventsOutput>;
+  getTelemetrySummary(input?: GetTelemetrySummaryInput): Promise<TelemetrySummary>;
   getRegionControls(): Promise<RegionControlsSnapshot>;
   setRegionControl(input: SetRegionControlInput): Promise<RegionControlState>;
 }

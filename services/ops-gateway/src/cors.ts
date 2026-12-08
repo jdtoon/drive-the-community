@@ -7,6 +7,7 @@ export interface OpsAppVariables {
   requestId: string;
   errorCode?: string;
   moderatorId?: string;
+  role?: "moderator" | "auditor";
   corsHeaders?: Readonly<Record<string, string>>;
 }
 

@@ -55,8 +55,9 @@
         "ALLOWED_ORIGINS": "https://final-third-ops-pwa-staging.drivethecommunity.workers.dev",
         "RATE_LIMIT_SALT": "final-third-staging-ops-salt",
         "ACCESS_ISSUER": "https://drivethecommunity.cloudflareaccess.com",
-        "ACCESS_AUD": "",
-        "ACCESS_JWKS_URL": ""
+        "ACCESS_AUD": "c2546c9b98a8e710c758be92b5b56ed2df055bfa15fb813489b006d1a565c14c",
+        "ACCESS_JWKS_URL": "https://drivethecommunity.cloudflareaccess.com/cdn-cgi/access/certs",
+        "MODERATOR_SUBJECTS": "sha256:7565ed13613a81b0588020177fdef374f9f62c84d25c3fd082a9db21172fd6d4"
       },
       "ratelimits": [
         {
@@ -90,8 +91,9 @@
         "ALLOWED_ORIGINS": "https://final-third-ops-pwa.drivethecommunity.workers.dev",
         "RATE_LIMIT_SALT": "final-third-production-ops-salt",
         "ACCESS_ISSUER": "https://drivethecommunity.cloudflareaccess.com",
-        "ACCESS_AUD": "",
-        "ACCESS_JWKS_URL": ""
+        "ACCESS_AUD": "e140b5e42d602e9cbb2134ab7ccf7e7698d4e9a2ff7b7127b38a2e18e2931865",
+        "ACCESS_JWKS_URL": "https://drivethecommunity.cloudflareaccess.com/cdn-cgi/access/certs",
+        "MODERATOR_SUBJECTS": "sha256:7565ed13613a81b0588020177fdef374f9f62c84d25c3fd082a9db21172fd6d4"
       },
       "ratelimits": [
         {

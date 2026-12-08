@@ -117,3 +117,58 @@ export async function queryAuditEvents(
 
   return result.results ?? [];
 }
+
+export interface TelemetryCountsRow {
+  readonly approved: number;
+  readonly soft_rejected: number;
+  readonly flagged_review: number;
+  readonly crisis_intercept: number;
+  readonly mod_approve: number;
+  readonly mod_remove: number;
+  readonly mod_crisis_hold: number;
+}
+
+export async function queryTelemetryCounts24h(
+  db: D1Database,
+  sinceIso: string,
+  untilIso: string,
+  shard?: RegionShard,
+): Promise<TelemetryCountsRow> {
+  const conditions = ["created_at >= ?", "created_at <= ?"];
+  const bindings: unknown[] = [sinceIso, untilIso];
+
+  if (shard !== undefined) {
+    conditions.push("region_shard = ?");
+    bindings.push(shard);
+  }
+
+  const sql = `
+    SELECT
+      COALESCE(SUM(CASE WHEN decision = 'approved' THEN 1 ELSE 0 END), 0) AS approved,
+      COALESCE(SUM(CASE WHEN decision = 'soft_rejected' THEN 1 ELSE 0 END), 0) AS soft_rejected,
+      COALESCE(SUM(CASE WHEN decision = 'flagged_review' THEN 1 ELSE 0 END), 0) AS flagged_review,
+      COALESCE(SUM(CASE WHEN decision = 'crisis_intercept' THEN 1 ELSE 0 END), 0) AS crisis_intercept,
+      COALESCE(SUM(CASE WHEN decision = 'approve' THEN 1 ELSE 0 END), 0) AS mod_approve,
+      COALESCE(SUM(CASE WHEN decision = 'remove' THEN 1 ELSE 0 END), 0) AS mod_remove,
+      COALESCE(SUM(CASE WHEN decision = 'confirm_crisis_hold' THEN 1 ELSE 0 END), 0) AS mod_crisis_hold
+    FROM audit_events
+    WHERE ${conditions.join(" AND ")}
+  `;
+
+  const row = await db
+    .prepare(sql)
+    .bind(...bindings)
+    .first<TelemetryCountsRow>();
+
+  return (
+    row ?? {
+      approved: 0,
+      soft_rejected: 0,
+      flagged_review: 0,
+      crisis_intercept: 0,
+      mod_approve: 0,
+      mod_remove: 0,
+      mod_crisis_hold: 0,
+    }
+  );
+}

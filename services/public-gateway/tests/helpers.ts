@@ -30,6 +30,17 @@ export function createMockServices(options?: {
       throw new Error("unused");
     }),
     listAuditEvents: vi.fn(async () => ({ items: [], nextCursor: null })),
+    getTelemetrySummary: vi.fn(async () => ({
+      approved: 0,
+      softRejected: 0,
+      flaggedReview: 0,
+      crisisIntercept: 0,
+      modApprove: 0,
+      modRemove: 0,
+      modCrisisHold: 0,
+      windowStartIso: "2026-12-07T03:00:00.000Z",
+      windowEndIso: "2026-12-08T03:00:00.000Z",
+    })),
     getRegionControls: vi.fn(async () => {
       throw new Error("unused");
     }),

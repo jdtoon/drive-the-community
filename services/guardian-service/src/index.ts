@@ -3,6 +3,7 @@ import { AppError, toErrorResponse } from "@final-third/errors";
 import type {
   EvaluateSubmissionInput,
   EvaluateSubmissionOutput,
+  GetTelemetrySummaryInput,
   GuardianServiceRpc,
   ListAuditEventsInput,
   ListAuditEventsOutput,
@@ -13,10 +14,12 @@ import type {
   RegionControlState,
   RegionControlsSnapshot,
   SetRegionControlInput,
+  TelemetrySummary,
 } from "@final-third/rpc-types";
 import { handleGetRegionControls, handleSetRegionControl } from "./handlers/controls.js";
 import { handleEvaluateSubmission } from "./handlers/evaluate.js";
 import {
+  handleGetTelemetrySummary,
   handleListAuditEvents,
   handleListReviewQueue,
   handleRecordModDecision,
@@ -56,6 +59,10 @@ export class GuardianService extends WorkerEntrypoint<Env> implements GuardianSe
 
   listAuditEvents(input: ListAuditEventsInput): Promise<ListAuditEventsOutput> {
     return handleListAuditEvents(this.env, input);
+  }
+
+  getTelemetrySummary(input?: GetTelemetrySummaryInput): Promise<TelemetrySummary> {
+    return handleGetTelemetrySummary(this.env, input, { now: this.now });
   }
 
   getRegionControls(): Promise<RegionControlsSnapshot> {
