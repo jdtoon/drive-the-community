@@ -37,6 +37,14 @@
           "americas": "ft-dua-americas-staging"
         }
       },
+      "d1Ids": {
+        "directoryAudit": "f921eb33-90af-4b8c-8dfe-455964d6985f",
+        "shards": {
+          "emea": "c2abbdfa-4fd5-44db-85d6-8b577f2dad6f",
+          "apac": "d6aa008b-ba36-4635-8f3b-49a902d759d1",
+          "americas": "d153ce0f-3477-4083-9c8b-2b45c3ea0886"
+        }
+      },
       "r2": {
         "contentCache": "ft-content-cache-staging"
       }
@@ -59,6 +67,14 @@
           "emea": "ft-dua-emea-prod",
           "apac": "ft-dua-apac-prod",
           "americas": "ft-dua-americas-prod"
+        }
+      },
+      "d1Ids": {
+        "directoryAudit": "f64077c2-d64c-47ff-83a5-444e94c9ad52",
+        "shards": {
+          "emea": "5d6d7e37-96ed-4cd1-afbe-c6bfdc8e3c1d",
+          "apac": "585b52ea-a8e2-4f19-9c44-7c9d516897c6",
+          "americas": "70300344-e3f3-4830-9b40-bec9381b1799"
         }
       },
       "r2": {
