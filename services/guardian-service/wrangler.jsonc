@@ -1,0 +1,69 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-guardian",
+  "main": "src/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "AI_MODE": "stub"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DIRECTORY_AUDIT_DB",
+      "database_name": "ft-directory-audit-staging",
+      "database_id": "f921eb33-90af-4b8c-8dfe-455964d6985f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-guardian-staging",
+      "workers_dev": false,
+      "vars": {
+        "AI_MODE": "remote"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY_AUDIT_DB",
+          "database_name": "ft-directory-audit-staging",
+          "database_id": "f921eb33-90af-4b8c-8dfe-455964d6985f",
+          "migrations_dir": "migrations"
+        }
+      ]
+    },
+    "production": {
+      "name": "final-third-guardian",
+      "workers_dev": false,
+      "vars": {
+        "AI_MODE": "remote"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY_AUDIT_DB",
+          "database_name": "ft-directory-audit-prod",
+          "database_id": "f64077c2-d64c-47ff-83a5-444e94c9ad52",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}
