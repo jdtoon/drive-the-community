@@ -1,6 +1,7 @@
 import { AppError } from "@final-third/errors";
 import { regionControlSchema, regionShardSchema } from "@final-third/rpc-types";
 import { Hono } from "hono";
+import { requireModeratorRole } from "../access-auth.js";
 import type { OpsHonoContext } from "../cors.js";
 import { getGuardianService, invokeRpc } from "../rpc-clients.js";
 import { validateJson } from "../validation.js";
@@ -14,34 +15,39 @@ export function createControlsRoutes(now: () => Date): Hono<OpsHonoContext> {
     return c.json(snapshot, 200);
   });
 
-  app.put("/ops/api/controls/:shard", validateJson(regionControlSchema), async (c) => {
-    const parsedShard = regionShardSchema.safeParse(c.req.param("shard"));
-    if (!parsedShard.success) {
-      throw AppError.shardRouting("Invalid region shard parameter.", {
-        expected: ["emea", "apac", "americas"],
-      });
-    }
+  app.put(
+    "/ops/api/controls/:shard",
+    requireModeratorRole(),
+    validateJson(regionControlSchema),
+    async (c) => {
+      const parsedShard = regionShardSchema.safeParse(c.req.param("shard"));
+      if (!parsedShard.success) {
+        throw AppError.shardRouting("Invalid region shard parameter.", {
+          expected: ["emea", "apac", "americas"],
+        });
+      }
 
-    const moderatorId = c.get("moderatorId");
-    if (moderatorId === undefined || moderatorId.length === 0) {
-      throw AppError.unauthorized("Missing authenticated moderator identity.");
-    }
+      const moderatorId = c.get("moderatorId");
+      if (moderatorId === undefined || moderatorId.length === 0) {
+        throw AppError.unauthorized("Missing authenticated moderator identity.");
+      }
 
-    const body = c.req.valid("json");
-    const guardian = getGuardianService(c.env);
-    const updated = await invokeRpc("GUARDIAN_SERVICE", () =>
-      guardian.setRegionControl({
-        shard: parsedShard.data,
-        slowMode: body.slowMode,
-        paused: body.paused,
-        reasonNote: body.reasonNote,
-        moderatorId,
-        updatedAt: now().toISOString(),
-      }),
-    );
+      const body = c.req.valid("json");
+      const guardian = getGuardianService(c.env);
+      const updated = await invokeRpc("GUARDIAN_SERVICE", () =>
+        guardian.setRegionControl({
+          shard: parsedShard.data,
+          slowMode: body.slowMode,
+          paused: body.paused,
+          reasonNote: body.reasonNote,
+          moderatorId,
+          updatedAt: now().toISOString(),
+        }),
+      );
 
-    return c.json(updated, 200);
-  });
+      return c.json(updated, 200);
+    },
+  );
 
   return app;
 }

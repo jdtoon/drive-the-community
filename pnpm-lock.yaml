@@ -29,6 +29,9 @@ importers:
       '@final-third/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@final-third/rpc-types':
+        specifier: workspace:*
+        version: link:../../packages/rpc-types
       '@final-third/ui':
         specifier: workspace:*
         version: link:../../packages/ui

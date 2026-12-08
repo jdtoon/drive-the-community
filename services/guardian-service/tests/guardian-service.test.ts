@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { WORKERS_AI_MODEL } from "../src/ai/classifier.js";
 import { handleSetRegionControl } from "../src/handlers/controls.js";
 import { handleEvaluateSubmission } from "../src/handlers/evaluate.js";
-import { handleListReviewQueue, handleRecordModDecision } from "../src/handlers/moderation.js";
+import {
+  handleGetTelemetrySummary,
+  handleListReviewQueue,
+  handleRecordModDecision,
+} from "../src/handlers/moderation.js";
 import {
   buildEvaluateInput,
   createSeqIdGenerator,
@@ -183,6 +187,130 @@ describe("guardian-service audit log, moderation and controls", () => {
     const audit = getAllAuditEventsRaw(harness.db);
     expect(audit.some((r) => r.actor_type === "moderator")).toBe(true);
     expect(JSON.stringify(audit)).not.toContain("mod@example.org");
+  });
+
+  it("rejects double-resolution with 409 conflict and appends no duplicate audit row", async () => {
+    await handleEvaluateSubmission(harness.env, buildEvaluateInput({ text: STUB_FLAG_TEXT }), deps);
+    const queueRow = getAllModerationQueueRaw(harness.db)[0];
+    const queueItemId = String(queueRow?.id);
+
+    await handleRecordModDecision(
+      harness.env,
+      {
+        queueItemId,
+        duaId: "emea_01JMODTESTDUA001",
+        shard: "emea",
+        resolution: "approve",
+        moderatorId: "mod@example.org",
+        reasonNote: "Approved sincere supplication",
+        decidedAt: DECIDED_AT,
+      },
+      deps,
+    );
+
+    const auditCountBefore = getAllAuditEventsRaw(harness.db).length;
+
+    const err = await expectAppError(
+      () =>
+        handleRecordModDecision(
+          harness.env,
+          {
+            queueItemId,
+            duaId: "emea_01JMODTESTDUA001",
+            shard: "emea",
+            resolution: "remove",
+            moderatorId: "mod-2@example.org",
+            reasonNote: "Attempting duplicate resolution",
+            decidedAt: DECIDED_AT,
+          },
+          deps,
+        ),
+      "VALIDATION_ERROR",
+    );
+    expect(err.status).toBe(409);
+    expect(getAllAuditEventsRaw(harness.db)).toHaveLength(auditCountBefore);
+  });
+
+  it("aggregates 24h telemetry counts across decisions and shard filters", async () => {
+    await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ shard: "emea", submittedAt: "2026-12-08T02:00:00.000Z" }),
+      deps,
+    );
+    await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        shard: "apac",
+        text: PII_TEXT,
+        submittedAt: "2026-12-08T02:05:00.000Z",
+      }),
+      deps,
+    );
+    await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        shard: "emea",
+        text: STUB_FLAG_TEXT,
+        submittedAt: "2026-12-08T02:10:00.000Z",
+      }),
+      deps,
+    );
+    await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        shard: "americas",
+        text: CRISIS_TEXT,
+        submittedAt: "2026-12-08T02:12:00.000Z",
+      }),
+      deps,
+    );
+
+    const queueRow = getAllModerationQueueRaw(harness.db)[0];
+    await handleRecordModDecision(
+      harness.env,
+      {
+        queueItemId: String(queueRow?.id),
+        duaId: "emea_01JMODTESTDUA002",
+        shard: "emea",
+        resolution: "confirm_crisis_hold",
+        moderatorId: "mod@example.org",
+        reasonNote: "Confirmed crisis hold during review",
+        decidedAt: "2026-12-08T02:15:00.000Z",
+      },
+      deps,
+    );
+
+    // Insert an old audit row outside the 24h window to verify boundary exclusion
+    harness.db.rawDb
+      .prepare(
+        `INSERT INTO audit_events (
+          id, created_at, actor_type, actor_id, decision,
+          reason_code, rule_or_model_version, region_shard,
+          target_dua_id, text_sha256, metadata_json
+        ) VALUES (?, ?, 'system_rule', 'v1', 'approved', 'OK', 'v1', 'emea', NULL, ?, '{}')`,
+      )
+      .run("evt-old-001", "2026-12-06T01:00:00.000Z", "c".repeat(64));
+
+    const now = () => new Date("2026-12-08T03:00:00.000Z");
+    const globalSummary = await handleGetTelemetrySummary(harness.env, undefined, { now });
+    expect(globalSummary).toEqual({
+      approved: 1,
+      softRejected: 1,
+      flaggedReview: 1,
+      crisisIntercept: 1,
+      modApprove: 0,
+      modRemove: 0,
+      modCrisisHold: 1,
+      windowStartIso: "2026-12-07T03:00:00.000Z",
+      windowEndIso: "2026-12-08T03:00:00.000Z",
+    });
+
+    const emeaSummary = await handleGetTelemetrySummary(harness.env, { shard: "emea" }, { now });
+    expect(emeaSummary.approved).toBe(1);
+    expect(emeaSummary.softRejected).toBe(0);
+    expect(emeaSummary.flaggedReview).toBe(1);
+    expect(emeaSummary.crisisIntercept).toBe(0);
+    expect(emeaSummary.modCrisisHold).toBe(1);
   });
 
   it("rejects moderation of unknown queue items", async () => {
