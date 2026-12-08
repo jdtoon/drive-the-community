@@ -26,6 +26,8 @@ importers:
 
   packages/adab-rules: {}
 
+  packages/shard-router: {}
+
   packages/solar-math: {}
 
 packages:
