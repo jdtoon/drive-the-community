@@ -1,0 +1,26 @@
+{
+  "name": "@final-third/ops-pwa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 5174",
+    "build": "vite build",
+    "preview": "vite preview --port 4174",
+    "types": "wrangler types",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@final-third/design-tokens": "workspace:*",
+    "@final-third/ui": "workspace:*",
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "3.0.11",
+    "@sveltejs/kit": "2.70.4",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "svelte-check": "4.7.9",
+    "vite": "8.4.1"
+  }
+}

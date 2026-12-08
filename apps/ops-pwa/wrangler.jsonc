@@ -1,0 +1,51 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-ops-pwa",
+  "main": "worker/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/ops/api/*"]
+  },
+  "services": [
+    {
+      "binding": "OPS_GATEWAY",
+      "service": "final-third-ops-gw"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-ops-pwa-staging",
+      "workers_dev": true,
+      "services": [
+        {
+          "binding": "OPS_GATEWAY",
+          "service": "final-third-ops-gw-staging"
+        }
+      ]
+    },
+    "production": {
+      "name": "final-third-ops-pwa",
+      "workers_dev": true,
+      "services": [
+        {
+          "binding": "OPS_GATEWAY",
+          "service": "final-third-ops-gw"
+        }
+      ]
+    }
+  }
+}
