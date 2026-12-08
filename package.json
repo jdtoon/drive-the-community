@@ -17,7 +17,8 @@
     "check:version-drift": "node ./scripts/check-version-drift.mjs",
     "check:wiki-links": "node ./scripts/check-wiki-links.mjs",
     "check:bloat": "node ./scripts/check-file-bloat.mjs",
-    "check:all": "pnpm check:version-drift && pnpm check:wiki-links && pnpm check:bloat && pnpm lint && pnpm typecheck && pnpm test",
+    "check:raw-hex": "node ./scripts/check-raw-hex.mjs",
+    "check:all": "pnpm check:version-drift && pnpm check:wiki-links && pnpm check:bloat && pnpm check:raw-hex && pnpm lint && pnpm typecheck && pnpm test",
     "release:version": "node ./scripts/bump-version.mjs"
   },
   "devDependencies": {
