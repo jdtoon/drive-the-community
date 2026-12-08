@@ -26,18 +26,30 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Verify commit exists on main
+      - name: Checkout repository history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Assert SHA is an ancestor of main
+      - name: Validate pinned SHA and assert ancestor of main
+        env:
+          TARGET_SHA: ${{ inputs.commit_sha }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
-          git merge-base --is-ancestor "${{ inputs.commit_sha }}" origin/main || {
-            echo "ERROR: ${{ inputs.commit_sha }} is not on origin/main!"
+          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: commit_sha must be a full 40-character lowercase hex SHA (got '$TARGET_SHA')."
+            exit 1
+          fi
+          if [ -z "$RELEASE_VERSION" ]; then
+            echo "ERROR: release_version is required."
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$TARGET_SHA" origin/main || {
+            echo "ERROR: $TARGET_SHA is not an ancestor of origin/main!"
             exit 1
           }
-          git checkout "${{ inputs.commit_sha }}"
+          git checkout "$TARGET_SHA"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -60,20 +72,46 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 5732073e8e2929e69b8ee7b47b5734fb
+          WRANGLER_OUTPUT_FILE_DIRECTORY: ${{ runner.temp }}
+          TARGET_SHA: ${{ inputs.commit_sha }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "ERROR: CLOUDFLARE_API_TOKEN secret is required for production promotion."
             exit 1
           fi
-          node ./scripts/deploy-env.mjs --env production --sha "${{ inputs.commit_sha }}" --release "${{ inputs.release_version }}"
+          node ./scripts/deploy-env.mjs --env production --sha "$TARGET_SHA" --release "$RELEASE_VERSION"
+
+      - name: Rollback deployed production Workers on failure
+        if: failure()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 5732073e8e2929e69b8ee7b47b5734fb
+          WRANGLER_OUTPUT_FILE_DIRECTORY: ${{ runner.temp }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN not set; skipping automated production rollback."
+            exit 0
+          fi
+          node ./scripts/rollback-env.mjs --env production
 
       - name: Record deployment summary
+        if: always()
+        env:
+          TARGET_SHA: ${{ inputs.commit_sha }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          STAGING_PROOF_ISSUE: ${{ inputs.staging_proof_issue }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           {
-            echo "### Production Promotion Recorded"
-            echo "- **Release:** \`${{ inputs.release_version }}\`"
-            echo "- **Pinned SHA:** \`${{ inputs.commit_sha }}\`"
-            echo "- **Staging Proof:** ${{ inputs.staging_proof_issue }}"
+            echo "### Production Promotion Summary (\`$JOB_STATUS\`)"
+            echo "- **Release:** \`$RELEASE_VERSION\`"
+            echo "- **Pinned SHA:** \`$TARGET_SHA\`"
+            echo "- **Staging Proof:** $STAGING_PROOF_ISSUE"
             echo "- **Cloudflare Account:** \`5732073e8e2929e69b8ee7b47b5734fb\`"
-            echo "- **Rollback:** Re-run this workflow with the last known-good SHA or follow \`wiki/Runbooks/Cloudflare-Deploy-and-Rollback.md\`."
+            echo "- **Public Gateway:** https://final-third-public-gw.drivethecommunity.workers.dev/health"
+            echo "- **Ops Gateway:** https://final-third-ops-gw.drivethecommunity.workers.dev/health"
+            echo "- **Public PWA:** https://final-third-public-pwa.drivethecommunity.workers.dev"
+            echo "- **Ops PWA:** https://final-third-ops-pwa.drivethecommunity.workers.dev"
+            echo "- **Rollback:** Re-run **Promote Production** with the last known-good SHA, run \`node ./scripts/rollback-env.mjs --env production --all\`, or follow \`wiki/Runbooks/Cloudflare-Deploy-and-Rollback.md\`."
           } >> "$GITHUB_STEP_SUMMARY"

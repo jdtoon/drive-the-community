@@ -12,7 +12,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "test": "pnpm -r --if-present test",
+    "test": "pnpm -r --if-present test && vitest run --config ./scripts/vitest.config.ts",
     "build": "pnpm -r --if-present build",
     "check:version-drift": "node ./scripts/check-version-drift.mjs",
     "check:wiki-links": "node ./scripts/check-wiki-links.mjs",
