@@ -19,7 +19,8 @@ function walk(dir) {
       entry.name === ".svelte-kit" ||
       entry.name === ".wrangler" ||
       entry.name === "dist" ||
-      entry.name === "build"
+      entry.name === "build" ||
+      entry.name === "worker-configuration.d.ts"
     ) {
       continue;
     }

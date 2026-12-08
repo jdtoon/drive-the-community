@@ -5,6 +5,8 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+minimumReleaseAgeExclude:
+  - hono@5.0.0
 onlyBuiltDependencies:
   - "@biomejs/biome"
   - "esbuild"
