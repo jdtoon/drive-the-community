@@ -82,6 +82,21 @@ importers:
         specifier: 8.4.1
         version: 8.4.1(@types/node@22.15.3)(esbuild@0.28.1)
 
+  services/dua-service:
+    dependencies:
+      '@final-third/errors':
+        specifier: workspace:*
+        version: link:../../packages/errors
+      '@final-third/rpc-types':
+        specifier: workspace:*
+        version: link:../../packages/rpc-types
+      '@final-third/shard-router':
+        specifier: workspace:*
+        version: link:../../packages/shard-router
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   services/ops-gateway:
     dependencies:
       '@final-third/errors':

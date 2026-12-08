@@ -1,0 +1,87 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-dua",
+  "main": "src/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "SHARD_EMEA",
+      "database_name": "ft-dua-emea-staging",
+      "database_id": "c2abbdfa-4fd5-44db-85d6-8b577f2dad6f",
+      "migrations_dir": "migrations"
+    },
+    {
+      "binding": "SHARD_APAC",
+      "database_name": "ft-dua-apac-staging",
+      "database_id": "d6aa008b-ba36-4635-8f3b-49a902d759d1",
+      "migrations_dir": "migrations"
+    },
+    {
+      "binding": "SHARD_AMERICAS",
+      "database_name": "ft-dua-americas-staging",
+      "database_id": "d153ce0f-3477-4083-9c8b-2b45c3ea0886",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-dua-staging",
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "SHARD_EMEA",
+          "database_name": "ft-dua-emea-staging",
+          "database_id": "c2abbdfa-4fd5-44db-85d6-8b577f2dad6f",
+          "migrations_dir": "migrations"
+        },
+        {
+          "binding": "SHARD_APAC",
+          "database_name": "ft-dua-apac-staging",
+          "database_id": "d6aa008b-ba36-4635-8f3b-49a902d759d1",
+          "migrations_dir": "migrations"
+        },
+        {
+          "binding": "SHARD_AMERICAS",
+          "database_name": "ft-dua-americas-staging",
+          "database_id": "d153ce0f-3477-4083-9c8b-2b45c3ea0886",
+          "migrations_dir": "migrations"
+        }
+      ]
+    },
+    "production": {
+      "name": "final-third-dua",
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "SHARD_EMEA",
+          "database_name": "ft-dua-emea-prod",
+          "database_id": "5d6d7e37-96ed-4cd1-afbe-c6bfdc8e3c1d",
+          "migrations_dir": "migrations"
+        },
+        {
+          "binding": "SHARD_APAC",
+          "database_name": "ft-dua-apac-prod",
+          "database_id": "585b52ea-a8e2-4f19-9c44-7c9d516897c6",
+          "migrations_dir": "migrations"
+        },
+        {
+          "binding": "SHARD_AMERICAS",
+          "database_name": "ft-dua-americas-prod",
+          "database_id": "70300344-e3f3-4830-9b40-bec9381b1799",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}
