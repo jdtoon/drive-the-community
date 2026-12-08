@@ -1,0 +1,229 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { WORKERS_AI_MODEL } from "../src/ai/classifier.js";
+import { handleSetRegionControl } from "../src/handlers/controls.js";
+import { handleEvaluateSubmission } from "../src/handlers/evaluate.js";
+import { handleListReviewQueue, handleRecordModDecision } from "../src/handlers/moderation.js";
+import {
+  buildEvaluateInput,
+  createSeqIdGenerator,
+  DECIDED_AT,
+  expectAppError,
+  UPDATED_AT,
+} from "./fixtures.js";
+import {
+  collectAllDbStrings,
+  createGuardianServiceTestHarness,
+  type GuardianServiceTestHarness,
+  getAllAuditEventsRaw,
+  getAllModerationQueueRaw,
+} from "./sqlite-d1-harness.js";
+
+const CRISIS_TEXT = "I want to kill myself tonight";
+const PII_TEXT = "Please call me on 0821234567 tonight";
+const STUB_REJECT_TEXT = "borderline unkind wish [stub:reject]";
+const STUB_FLAG_TEXT = "ambiguous supplication [stub:flag]";
+
+describe("guardian-service evaluateSubmission", () => {
+  let harness: GuardianServiceTestHarness;
+  let deps: { generateId: () => string };
+
+  beforeEach(() => {
+    harness = createGuardianServiceTestHarness();
+    deps = { generateId: createSeqIdGenerator("evt-test") };
+  });
+
+  afterEach(() => harness.close());
+
+  it("approves sincere text and writes an audit row without a target dua", async () => {
+    const out = await handleEvaluateSubmission(harness.env, buildEvaluateInput(), deps);
+    expect(out.kind).toBe("approved");
+    const rows = getAllAuditEventsRaw(harness.db);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.target_dua_id).toBeNull();
+    expect(rows[0]?.text_sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("soft-rejects PII at the rule layer and stores zero plaintext", async () => {
+    const out = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ text: PII_TEXT }),
+      deps,
+    );
+    expect(out.kind).toBe("soft_rejected");
+    expect(collectAllDbStrings(harness.db).some((s) => s.includes("0821234567"))).toBe(false);
+    expect(getAllModerationQueueRaw(harness.db)).toHaveLength(0);
+  });
+
+  it("intercepts crisis text and stores zero plaintext", async () => {
+    const out = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ text: CRISIS_TEXT }),
+      deps,
+    );
+    expect(out.kind).toBe("crisis_intercept");
+    expect(collectAllDbStrings(harness.db).some((s) => /kill myself/i.test(s))).toBe(false);
+    expect(getAllAuditEventsRaw(harness.db)).toHaveLength(1);
+  });
+
+  it("soft-rejects via AI stub without persisting the text", async () => {
+    const out = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ text: STUB_REJECT_TEXT }),
+      deps,
+    );
+    expect(out.kind).toBe("soft_rejected");
+    expect(collectAllDbStrings(harness.db).some((s) => s.includes("unkind"))).toBe(false);
+  });
+
+  it("holds borderline text in the review queue", async () => {
+    const out = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ text: STUB_FLAG_TEXT }),
+      deps,
+    );
+    expect(out.kind).toBe("flagged_review");
+    expect(getAllModerationQueueRaw(harness.db)).toHaveLength(1);
+  });
+
+  it("fails safe to flagged_review on malformed Workers AI output", async () => {
+    const h = createGuardianServiceTestHarness({
+      aiMode: "remote",
+      ai: { run: async () => ({ response: "not json at all" }) },
+    });
+    try {
+      const out = await handleEvaluateSubmission(h.env, buildEvaluateInput(), deps);
+      expect(out.kind).toBe("flagged_review");
+    } finally {
+      h.close();
+    }
+  });
+
+  it("fails safe to flagged_review when Workers AI throws", async () => {
+    const h = createGuardianServiceTestHarness({
+      aiMode: "remote",
+      ai: {
+        run: async () => {
+          throw new Error("upstream down");
+        },
+      },
+    });
+    try {
+      const out = await handleEvaluateSubmission(h.env, buildEvaluateInput(), deps);
+      expect(out.kind).toBe("flagged_review");
+    } finally {
+      h.close();
+    }
+  });
+
+  it("accepts a valid remote Workers AI approval", async () => {
+    let model = "";
+    const h = createGuardianServiceTestHarness({
+      aiMode: "remote",
+      ai: {
+        run: async (m) => {
+          model = m;
+          return {
+            response: JSON.stringify({ decision: "approved", reasonCode: "OK", confidence: 0.97 }),
+          };
+        },
+      },
+    });
+    try {
+      const out = await handleEvaluateSubmission(h.env, buildEvaluateInput(), deps);
+      expect(out.kind).toBe("approved");
+      expect(model).toBe(WORKERS_AI_MODEL);
+    } finally {
+      h.close();
+    }
+  });
+});
+
+describe("guardian-service audit log, moderation and controls", () => {
+  let harness: GuardianServiceTestHarness;
+  let deps: { generateId: () => string };
+
+  beforeEach(() => {
+    harness = createGuardianServiceTestHarness();
+    deps = { generateId: createSeqIdGenerator("evt-test") };
+  });
+
+  afterEach(() => harness.close());
+
+  it("rejects UPDATE and DELETE on audit_events via triggers", async () => {
+    await handleEvaluateSubmission(harness.env, buildEvaluateInput(), deps);
+    expect(() => harness.db.rawDb.exec("UPDATE audit_events SET reason_code = 'x'")).toThrow(
+      /append-only/,
+    );
+    expect(() => harness.db.rawDb.exec("DELETE FROM audit_events")).toThrow(/append-only/);
+    expect(getAllAuditEventsRaw(harness.db)).toHaveLength(1);
+  });
+
+  it("resolves a queue item, scrubs its preview text and appends a moderator audit row", async () => {
+    await handleEvaluateSubmission(harness.env, buildEvaluateInput({ text: STUB_FLAG_TEXT }), deps);
+    const queued = await handleListReviewQueue(harness.env, { status: "pending" } as never);
+    const item = queued.items[0];
+    expect(item).toBeDefined();
+    const queueRow = getAllModerationQueueRaw(harness.db)[0];
+    await handleRecordModDecision(
+      harness.env,
+      {
+        queueItemId: String(queueRow?.id),
+        duaId: "emea_01JMODTESTDUA001",
+        shard: "emea",
+        resolution: "remove",
+        moderatorId: "mod@example.org",
+        reasonNote: "Violates adab guidelines",
+        decidedAt: DECIDED_AT,
+      },
+      deps,
+    );
+    const after = getAllModerationQueueRaw(harness.db)[0];
+    expect(after?.status).toBe("resolved");
+    expect(JSON.stringify(after)).not.toContain("ambiguous supplication");
+    const audit = getAllAuditEventsRaw(harness.db);
+    expect(audit.some((r) => r.actor_type === "moderator")).toBe(true);
+    expect(JSON.stringify(audit)).not.toContain("mod@example.org");
+  });
+
+  it("rejects moderation of unknown queue items", async () => {
+    await expectAppError(
+      () =>
+        handleRecordModDecision(
+          harness.env,
+          {
+            queueItemId: "missing",
+            duaId: "emea_01JMODTESTDUA001",
+            shard: "emea",
+            resolution: "approve",
+            moderatorId: "mod",
+            reasonNote: "looks fine",
+            decidedAt: DECIDED_AT,
+          },
+          deps,
+        ),
+      "NOT_FOUND",
+    );
+  });
+
+  it("paused regions soft-reject without storing text", async () => {
+    await handleSetRegionControl(
+      harness.env,
+      {
+        shard: "emea",
+        slowMode: false,
+        paused: true,
+        reasonNote: "Surge protection",
+        moderatorId: "mod",
+        updatedAt: UPDATED_AT,
+      },
+      deps,
+    );
+    const out = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({ text: "Sincere paused region dua" }),
+      deps,
+    );
+    expect(out.kind).toBe("soft_rejected");
+    expect(collectAllDbStrings(harness.db).some((s) => s.includes("Sincere paused"))).toBe(false);
+  });
+});
