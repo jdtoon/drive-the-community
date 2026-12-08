@@ -57,6 +57,9 @@ importers:
       '@final-third/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@final-third/solar-math':
+        specifier: workspace:*
+        version: link:../../packages/solar-math
       '@final-third/ui':
         specifier: workspace:*
         version: link:../../packages/ui
