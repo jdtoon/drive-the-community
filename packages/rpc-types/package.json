@@ -1,0 +1,46 @@
+{
+  "name": "@final-third/rpc-types",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./common": {
+      "types": "./src/common.ts",
+      "default": "./src/common.ts"
+    },
+    "./dua": {
+      "types": "./src/dua.ts",
+      "default": "./src/dua.ts"
+    },
+    "./guardian": {
+      "types": "./src/guardian.ts",
+      "default": "./src/guardian.ts"
+    },
+    "./night-hub": {
+      "types": "./src/night-hub.ts",
+      "default": "./src/night-hub.ts"
+    },
+    "./content": {
+      "types": "./src/content.ts",
+      "default": "./src/content.ts"
+    },
+    "./http": {
+      "types": "./src/http.ts",
+      "default": "./src/http.ts"
+    }
+  },
+  "dependencies": {
+    "@final-third/errors": "workspace:*",
+    "@final-third/shard-router": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

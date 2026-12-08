@@ -1,0 +1,21 @@
+{
+  "name": "@final-third/ops-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@final-third/errors": "workspace:*",
+    "@final-third/rpc-types": "workspace:*",
+    "@final-third/shard-router": "workspace:*",
+    "@hono/zod-validator": "0.9.1",
+    "hono": "5.0.0",
+    "jose": "6.3.0",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev --port 8788 --persist-to=../../.wrangler/state"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-public-gw",
+  "main": "src/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "local",
+    "SERVICE_NAME": "public-gateway",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    "RATE_LIMIT_SALT": "final-third-local-public-salt"
+  },
+  "ratelimits": [
+    {
+      "name": "RL_PUBLIC_WRITE",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "RL_PUBLIC_READ",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ],
+  "services": [
+    {
+      "binding": "DUA_SERVICE",
+      "service": "final-third-dua",
+      "entrypoint": "DuaService"
+    },
+    {
+      "binding": "GUARDIAN_SERVICE",
+      "service": "final-third-guardian",
+      "entrypoint": "GuardianService"
+    },
+    {
+      "binding": "NIGHT_HUB_SERVICE",
+      "service": "final-third-night-hub",
+      "entrypoint": "NightHubService"
+    },
+    {
+      "binding": "CONTENT_SERVICE",
+      "service": "final-third-content",
+      "entrypoint": "ContentService"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-public-gw-staging",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "SERVICE_NAME": "public-gateway",
+        "ALLOWED_ORIGINS": "https://final-third-public-pwa-staging.drivethecommunity.workers.dev",
+        "RATE_LIMIT_SALT": "final-third-staging-public-salt"
+      },
+      "ratelimits": [
+        {
+          "name": "RL_PUBLIC_WRITE",
+          "namespace_id": "1001",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "RL_PUBLIC_READ",
+          "namespace_id": "1002",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        }
+      ],
+      "services": [
+        {
+          "binding": "DUA_SERVICE",
+          "service": "final-third-dua-staging",
+          "entrypoint": "DuaService"
+        },
+        {
+          "binding": "GUARDIAN_SERVICE",
+          "service": "final-third-guardian-staging",
+          "entrypoint": "GuardianService"
+        },
+        {
+          "binding": "NIGHT_HUB_SERVICE",
+          "service": "final-third-night-hub-staging",
+          "entrypoint": "NightHubService"
+        },
+        {
+          "binding": "CONTENT_SERVICE",
+          "service": "final-third-content-staging",
+          "entrypoint": "ContentService"
+        }
+      ]
+    },
+    "production": {
+      "name": "final-third-public-gw",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SERVICE_NAME": "public-gateway",
+        "ALLOWED_ORIGINS": "https://final-third-public-pwa.drivethecommunity.workers.dev",
+        "RATE_LIMIT_SALT": "final-third-production-public-salt"
+      },
+      "ratelimits": [
+        {
+          "name": "RL_PUBLIC_WRITE",
+          "namespace_id": "2001",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "RL_PUBLIC_READ",
+          "namespace_id": "2002",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        }
+      ],
+      "services": [
+        {
+          "binding": "DUA_SERVICE",
+          "service": "final-third-dua",
+          "entrypoint": "DuaService"
+        },
+        {
+          "binding": "GUARDIAN_SERVICE",
+          "service": "final-third-guardian",
+          "entrypoint": "GuardianService"
+        },
+        {
+          "binding": "NIGHT_HUB_SERVICE",
+          "service": "final-third-night-hub",
+          "entrypoint": "NightHubService"
+        },
+        {
+          "binding": "CONTENT_SERVICE",
+          "service": "final-third-content",
+          "entrypoint": "ContentService"
+        }
+      ]
+    }
+  }
+}

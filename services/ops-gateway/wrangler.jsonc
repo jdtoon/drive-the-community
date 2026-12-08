@@ -1,0 +1,120 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-ops-gw",
+  "main": "src/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "local",
+    "SERVICE_NAME": "ops-gateway",
+    "ALLOWED_ORIGINS": "http://localhost:5174,http://127.0.0.1:5174,http://localhost:4174,http://127.0.0.1:4174",
+    "RATE_LIMIT_SALT": "final-third-local-ops-salt",
+    "ACCESS_ISSUER": "https://drivethecommunity.cloudflareaccess.com",
+    "ACCESS_AUD": "",
+    "ACCESS_JWKS_URL": ""
+  },
+  "ratelimits": [
+    {
+      "name": "RL_OPS",
+      "namespace_id": "1003",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
+  "services": [
+    {
+      "binding": "DUA_SERVICE",
+      "service": "final-third-dua",
+      "entrypoint": "DuaService"
+    },
+    {
+      "binding": "GUARDIAN_SERVICE",
+      "service": "final-third-guardian",
+      "entrypoint": "GuardianService"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-ops-gw-staging",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "SERVICE_NAME": "ops-gateway",
+        "ALLOWED_ORIGINS": "https://final-third-ops-pwa-staging.drivethecommunity.workers.dev",
+        "RATE_LIMIT_SALT": "final-third-staging-ops-salt",
+        "ACCESS_ISSUER": "https://drivethecommunity.cloudflareaccess.com",
+        "ACCESS_AUD": "",
+        "ACCESS_JWKS_URL": ""
+      },
+      "ratelimits": [
+        {
+          "name": "RL_OPS",
+          "namespace_id": "1003",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        }
+      ],
+      "services": [
+        {
+          "binding": "DUA_SERVICE",
+          "service": "final-third-dua-staging",
+          "entrypoint": "DuaService"
+        },
+        {
+          "binding": "GUARDIAN_SERVICE",
+          "service": "final-third-guardian-staging",
+          "entrypoint": "GuardianService"
+        }
+      ]
+    },
+    "production": {
+      "name": "final-third-ops-gw",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SERVICE_NAME": "ops-gateway",
+        "ALLOWED_ORIGINS": "https://final-third-ops-pwa.drivethecommunity.workers.dev",
+        "RATE_LIMIT_SALT": "final-third-production-ops-salt",
+        "ACCESS_ISSUER": "https://drivethecommunity.cloudflareaccess.com",
+        "ACCESS_AUD": "",
+        "ACCESS_JWKS_URL": ""
+      },
+      "ratelimits": [
+        {
+          "name": "RL_OPS",
+          "namespace_id": "2003",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        }
+      ],
+      "services": [
+        {
+          "binding": "DUA_SERVICE",
+          "service": "final-third-dua",
+          "entrypoint": "DuaService"
+        },
+        {
+          "binding": "GUARDIAN_SERVICE",
+          "service": "final-third-guardian",
+          "entrypoint": "GuardianService"
+        }
+      ]
+    }
+  }
+}
