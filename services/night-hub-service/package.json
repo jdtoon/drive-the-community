@@ -1,0 +1,19 @@
+{
+  "name": "@final-third/night-hub-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@final-third/errors": "workspace:*",
+    "@final-third/rpc-types": "workspace:*",
+    "@final-third/shard-router": "workspace:*",
+    "@final-third/solar-math": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev --persist-to=../../.wrangler/state"
+  }
+}

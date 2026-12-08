@@ -174,6 +174,24 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  services/night-hub-service:
+    dependencies:
+      '@final-third/errors':
+        specifier: workspace:*
+        version: link:../../packages/errors
+      '@final-third/rpc-types':
+        specifier: workspace:*
+        version: link:../../packages/rpc-types
+      '@final-third/shard-router':
+        specifier: workspace:*
+        version: link:../../packages/shard-router
+      '@final-third/solar-math':
+        specifier: workspace:*
+        version: link:../../packages/solar-math
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   services/ops-gateway:
     dependencies:
       '@final-third/errors':

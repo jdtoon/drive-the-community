@@ -1,0 +1,57 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "final-third-night-hub",
+  "main": "src/index.ts",
+  "account_id": "5732073e8e2929e69b8ee7b47b5734fb",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NIGHT_BAND_HUB",
+        "class_name": "NightBandHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["NightBandHub"]
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "final-third-night-hub-staging",
+      "workers_dev": false,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NIGHT_BAND_HUB",
+            "class_name": "NightBandHub"
+          }
+        ]
+      }
+    },
+    "production": {
+      "name": "final-third-night-hub",
+      "workers_dev": false,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NIGHT_BAND_HUB",
+            "class_name": "NightBandHub"
+          }
+        ]
+      }
+    }
+  }
+}

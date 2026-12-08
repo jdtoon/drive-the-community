@@ -265,4 +265,44 @@ describe("public-gateway watch, ameen, flag, receipts, qiyam, globe & WS routes"
     expect(validWs.headers.get("x-ws-forwarded")).toBe("true");
     expect(nightHubService.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it("normalizes ?region= fallback into ?shard= and forwards coarse city params on /api/globe/ws", async () => {
+    const { env, nightHubService } = createMockServices();
+    const app = createPublicApp({ now: () => FIXED_NOW, log: () => undefined });
+
+    const invalidOverride = await app.request(
+      "/api/globe/ws?shard=invalid&region=emea",
+      { headers: { Upgrade: "websocket" } },
+      env,
+    );
+    expect(invalidOverride.status).toBe(400);
+    expect(((await invalidOverride.json()) as { code: string }).code).toBe("SHARD_ROUTING_ERROR");
+
+    const invalidRegion = await app.request(
+      "/api/globe/ws?region=unknown",
+      { headers: { Upgrade: "websocket" } },
+      env,
+    );
+    expect(invalidRegion.status).toBe(400);
+    expect(((await invalidRegion.json()) as { code: string }).code).toBe("SHARD_ROUTING_ERROR");
+
+    const regionWs = await app.request(
+      "/api/globe/ws?region=apac&cityLabel=Jakarta&lat=-6.2088&lon=106.8456",
+      { headers: { Upgrade: "websocket" } },
+      env,
+    );
+    expect(regionWs.status).toBe(200);
+    expect(nightHubService.fetch).toHaveBeenCalledTimes(1);
+
+    const forwardedReq = nightHubService.fetch.mock.calls[0]?.[0];
+    expect(forwardedReq).toBeDefined();
+    if (forwardedReq !== undefined) {
+      const forwardedUrl = new URL(forwardedReq.url);
+      expect(forwardedUrl.searchParams.get("shard")).toBe("apac");
+      expect(forwardedUrl.searchParams.get("cityLabel")).toBe("Jakarta");
+      expect(forwardedUrl.searchParams.get("lat")).toBe("-6.2088");
+      expect(forwardedUrl.searchParams.get("lon")).toBe("106.8456");
+      expect(forwardedReq.headers.get("upgrade")).toBe("websocket");
+    }
+  });
 });

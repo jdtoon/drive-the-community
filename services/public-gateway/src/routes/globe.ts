@@ -27,16 +27,30 @@ export function createGlobeRoutes(rateLimiter?: PublicRateLimiter): Hono<PublicH
       throw AppError.validation("Expected Upgrade: websocket header.");
     }
 
-    const shardParam = c.req.query("shard");
-    const parsedShard = regionShardSchema.safeParse(shardParam);
+    const rawShard = c.req.query("shard");
+    const rawRegion = c.req.query("region");
+    const hasShardParam = rawShard !== undefined && rawShard.trim().length > 0;
+    const candidateShard = hasShardParam ? rawShard : rawRegion;
+
+    const parsedShard = regionShardSchema.safeParse(candidateShard);
     if (!parsedShard.success) {
       throw AppError.shardRouting("Invalid or missing shard query parameter.", {
         expected: ["emea", "apac", "americas"],
       });
     }
 
+    let forwardRequest = c.req.raw;
+    if (!hasShardParam) {
+      const normalizedUrl = new URL(c.req.url);
+      normalizedUrl.searchParams.set("shard", parsedShard.data);
+      forwardRequest = new Request(normalizedUrl.toString(), {
+        method: c.req.raw.method,
+        headers: c.req.raw.headers,
+      });
+    }
+
     const nightHub = getNightHubService(c.env);
-    return invokeRpc("NIGHT_HUB_SERVICE", () => nightHub.fetch(c.req.raw));
+    return invokeRpc("NIGHT_HUB_SERVICE", () => nightHub.fetch(forwardRequest));
   });
 
   return app;
