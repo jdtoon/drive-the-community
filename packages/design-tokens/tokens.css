@@ -1,0 +1,104 @@
+/**
+ * @final-third/design-tokens — Direction B: Obsidian Moonstone & Dawn Copper.
+ * Canonical CSS custom properties, focus-visible framing, and reduced-motion stillness.
+ */
+
+:root {
+  /* Surface & Border Tokens */
+  --bg-canvas: #050507;
+  --bg-elevated: #0b0c10;
+  --bg-card: #111319;
+  --bg-subtle: #191c24;
+  --border-subtle: #252936;
+  --border-inset: #272c3a;
+  --border-interactive: #6f788c;
+  --ops-surface: #22162b;
+
+  /* Text & Semantic Accent Tokens */
+  --fg-primary: #f2f4f8;
+  --fg-secondary: #b8c0cf;
+  --fg-muted: #8f99ad;
+  --accent: #dda082;
+  --accent-soft: #b37a60;
+  --on-accent: #09080a;
+  --qiyam: #74cfaf;
+  --guidance: #e8b87d;
+  --crisis: #e892a2;
+
+  /* Reticle & Subtle Overlays */
+  --reticle-copper: rgba(221, 160, 130, 0.55);
+  --backdrop-scrim: rgba(5, 5, 7, 0.82);
+
+  /* 3D Celestial Globe Tokens */
+  --globe-ocean-top: #141720;
+  --globe-ocean-mid: #0a0c11;
+  --globe-ocean-edge: #030406;
+  --globe-land-day: #1a1e29;
+  --globe-land-night: #252b3b;
+  --globe-beacon-core: #f3d3c3;
+  --globe-comet-stroke: #e9b399;
+  --globe-halo: rgba(201, 215, 236, 0.16);
+  --globe-reticle-ring: rgba(201, 215, 236, 0.34);
+  --globe-graticule: rgba(201, 215, 236, 0.11);
+  --globe-coastline: rgba(201, 215, 236, 0.35);
+  --globe-twilight-core: rgba(221, 160, 130, 0.3);
+  --globe-twilight-edge: rgba(221, 160, 130, 0.72);
+  --globe-beacon-halo: rgba(221, 160, 130, 0.42);
+  --globe-comet-glow: rgba(221, 160, 130, 0.48);
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-arabic: "Noto Naskh Arabic Variable", "Noto Naskh Arabic", serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Radii */
+  --radius-card: 6px;
+  --radius-button: 4px;
+  --radius-input: 4px;
+  --radius-chip: 3px;
+
+  /* Motion */
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 320ms;
+
+  /* Focus Ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--border-interactive);
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms;
+    animation-iteration-count: 1;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+}
+
+[data-reduced-motion="true"] {
+  --motion-duration-fast: 0ms;
+  --motion-duration-base: 0ms;
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0ms;
+  animation-iteration-count: 1;
+  transition-duration: 0ms;
+}

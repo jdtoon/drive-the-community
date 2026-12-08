@@ -37,6 +37,7 @@ jobs:
           pnpm check:version-drift
           pnpm check:wiki-links
           pnpm check:bloat
+          pnpm check:raw-hex
 
       - name: Lint (Biome)
         run: pnpm lint
