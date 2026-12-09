@@ -13,6 +13,9 @@ import {
 let { children }: { children: Snippet } = $props();
 
 let shellStatus = $state(createDefaultShellStatus());
+shellStatus.onExitPreview = () => {
+  shellStatus.previewMode = false;
+};
 setShellStatusContext(shellStatus);
 
 const activeNav = $derived.by((): PublicNavKey => {

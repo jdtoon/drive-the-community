@@ -6,6 +6,7 @@ import {
   type RegionShard,
   recordAmeenOutputSchema,
 } from "@final-third/rpc-types";
+import { isPreviewDuaId } from "./preview-mode.js";
 
 /** Maps a coarse longitude to its regional shard (mirrors @final-third/shard-router). */
 export function shardForLon(lon: number): RegionShard {
@@ -131,6 +132,9 @@ export async function sendAmeen(
   deviceSessionId: string,
   watcher?: { readonly cityLabel: string; readonly lat: number; readonly lon: number },
 ): Promise<AmeenOutcome> {
+  if (isPreviewDuaId(duaId)) {
+    return { kind: "error", message: "Preview sample duas never write to live shards." };
+  }
   let response: Response;
   try {
     response = await fetchFn(`/api/duas/${encodeURIComponent(duaId)}/ameen`, {
@@ -186,6 +190,9 @@ export async function sendFlag(
   duaId: string,
   reason: FlagReason,
 ): Promise<FlagOutcome> {
+  if (isPreviewDuaId(duaId)) {
+    return { kind: "error", message: "Preview sample duas never write to live shards." };
+  }
   let response: Response;
   try {
     response = await fetchFn(`/api/duas/${encodeURIComponent(duaId)}/flag`, {
