@@ -19,6 +19,7 @@
     "check:bloat": "node ./scripts/check-file-bloat.mjs",
     "check:raw-hex": "node ./scripts/check-raw-hex.mjs",
     "check:all": "pnpm check:version-drift && pnpm check:wiki-links && pnpm check:bloat && pnpm check:raw-hex && pnpm lint && pnpm typecheck && pnpm test",
+    "sync:wiki": "node ./scripts/sync-wiki.mjs",
     "release:version": "node ./scripts/bump-version.mjs"
   },
   "devDependencies": {

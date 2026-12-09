@@ -54,6 +54,7 @@ pnpm install                 # Install workspace dependencies
 pnpm check:all               # Run all static gates + lint + typecheck + tests
 pnpm check:version-drift     # Verify root, environments.json & packages share SemVer
 pnpm check:wiki-links        # Verify every internal Markdown link resolves
+pnpm sync:wiki               # Dry-run GitHub Wiki mirror (pass --push to publish)
 pnpm check:bloat             # Enforce <=600-line source file ceiling
 pnpm lint                    # Biome lint & format check (pnpm format to fix)
 pnpm typecheck               # Workspace TypeScript check
