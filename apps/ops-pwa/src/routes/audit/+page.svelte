@@ -1,11 +1,12 @@
 <script lang="ts">
 import type {
+  AuditEvent,
   OpsSessionResponse,
   RegionControlsSnapshot,
   RegionShard,
+  SlowModeSeconds,
   TelemetrySummary,
 } from "@final-third/rpc-types";
-import type { AuditEvent } from "@final-third/rpc-types";
 import { Badge, Button, SurfaceCard, ToastRegion } from "@final-third/ui";
 import { onMount } from "svelte";
 import {
@@ -152,11 +153,16 @@ async function loadMoreAudit() {
 
 async function handleControlConfirm(
   shard: RegionShard,
-  slowMode: boolean,
+  slowModeSeconds: SlowModeSeconds,
   paused: boolean,
   reasonNote: string,
 ): Promise<string | null> {
-  const result = await opsClient.updateRegionControl(shard, { slowMode, paused, reasonNote });
+  const result = await opsClient.updateRegionControl(shard, {
+    slowMode: slowModeSeconds > 0,
+    slowModeSeconds,
+    paused,
+    reasonNote,
+  });
   switch (result.kind) {
     case "ok":
       if (controls) {
@@ -166,6 +172,19 @@ async function handleControlConfirm(
             [shard]: result.data,
           },
         };
+      }
+      {
+        const activeShard = shardFilter !== "all" ? shardFilter : undefined;
+        const activeDecision = decisionFilter !== "all" ? decisionFilter : undefined;
+        const refreshedAudit = await opsClient.fetchAuditEvents({
+          ...(activeShard ? { shard: activeShard } : {}),
+          ...(activeDecision ? { decision: activeDecision } : {}),
+          limit: 25,
+        });
+        if (refreshedAudit.kind === "ok") {
+          auditItems = refreshedAudit.data.items;
+          nextCursor = refreshedAudit.data.nextCursor;
+        }
       }
       announce(`Updated ${shard.toUpperCase()} controls and recorded audit event.`, "qiyam");
       return null;

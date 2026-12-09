@@ -29,6 +29,20 @@ export const MODERATION_RESOLUTIONS = ["approve", "remove", "confirm_crisis_hold
 export const moderationResolutionSchema = z.enum(MODERATION_RESOLUTIONS);
 export type ModerationResolution = z.infer<typeof moderationResolutionSchema>;
 
+export const CONTROL_AUDIT_DECISION = "control_change" as const;
+
+export const auditDecisionSchema = z.union([
+  adabDecisionKindSchema,
+  moderationResolutionSchema,
+  z.literal(CONTROL_AUDIT_DECISION),
+]);
+export type AuditDecision = z.infer<typeof auditDecisionSchema>;
+
+export const SLOW_MODE_SECONDS_OPTIONS = [0, 30, 120] as const;
+
+export const slowModeSecondsSchema = z.union([z.literal(0), z.literal(30), z.literal(120)]);
+export type SlowModeSeconds = z.infer<typeof slowModeSecondsSchema>;
+
 export const FLAG_REASONS = ["inappropriate", "personal_info", "spam", "other"] as const;
 
 export const flagReasonSchema = z.enum(FLAG_REASONS);

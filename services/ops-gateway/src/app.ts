@@ -2,7 +2,11 @@ import { AppError, toErrorResponse, tryParseAppError } from "@final-third/errors
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { JWTVerifyGetKey } from "jose";
-import { type AccessJwtVerifier, createAccessAuthMiddleware } from "./access-auth.js";
+import {
+  type AccessJwtVerifier,
+  createAccessAuthMiddleware,
+  requireModeratorRole,
+} from "./access-auth.js";
 import { createOpsCorsMiddleware, type OpsHonoContext } from "./cors.js";
 import { emitRequestLog, type LogSink } from "./logger.js";
 import { createOpsRateLimitMiddleware, type OpsRateLimiter } from "./rate-limit.js";
@@ -100,6 +104,14 @@ export function createOpsApp(deps: OpsAppDeps = {}): Hono<OpsHonoContext> {
       verifyAccessJwt: deps.verifyAccessJwt,
     }),
   );
+  const enforceModeratorOnWrites = requireModeratorRole();
+  app.use("/ops/api/*", async (c, next) => {
+    const method = c.req.method.toUpperCase();
+    if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
+      return enforceModeratorOnWrites(c, next);
+    }
+    await next();
+  });
   app.use("/ops/api/*", createOpsRateLimitMiddleware(deps.rateLimiter));
 
   app.route("/", createQueueRoutes(now));

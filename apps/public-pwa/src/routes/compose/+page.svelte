@@ -159,7 +159,22 @@ function reset(): void {
         </fieldset>
 
         <div aria-live="polite" class="feedback">
-          {#if outcome?.kind === "soft_rejected"}
+          {#if outcome?.kind === "soft_rejected" && (outcome.reasonCode === "REGION_PAUSED" || outcome.reasonCode === "REGION_SLOW_MODE")}
+            <div
+              class="guidance"
+              role="status"
+              data-guardian-state={outcome.reasonCode === "REGION_PAUSED" ? "region_paused" : "region_slow_mode"}
+              tabindex="-1"
+              bind:this={guidanceEl}
+            >
+              <strong>
+                {outcome.reasonCode === "REGION_PAUSED"
+                  ? "Brief regional maintenance:"
+                  : "Calm slow-mode active:"}
+              </strong>
+              {outcome.guidance} Your draft is safe here — you can try sending again shortly.
+            </div>
+          {:else if outcome?.kind === "soft_rejected"}
             <p class="guidance" data-guardian-state="soft_rejected" tabindex="-1" bind:this={guidanceEl}>
               <strong>A gentle note:</strong>
               {outcome.guidance} Your draft is still here — edit it and try again.

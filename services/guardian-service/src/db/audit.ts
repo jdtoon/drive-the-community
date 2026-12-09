@@ -1,8 +1,8 @@
-import type { AdabDecisionKind, ModerationResolution, RegionShard } from "@final-third/rpc-types";
+import type { AuditDecision, RegionShard } from "@final-third/rpc-types";
 import type { DecodedKeysetCursor } from "./validation.js";
 
 export type AuditActorType = "system_rule" | "workers_ai" | "moderator";
-export type AuditDecisionValue = AdabDecisionKind | ModerationResolution | "control_change";
+export type AuditDecisionValue = AuditDecision;
 
 const PUBLIC_AUDIT_DECISIONS = [
   "approved",
@@ -12,6 +12,7 @@ const PUBLIC_AUDIT_DECISIONS = [
   "approve",
   "remove",
   "confirm_crisis_hold",
+  "control_change",
 ] as const;
 
 export interface InsertAuditEventRow {
@@ -33,7 +34,7 @@ export interface AuditEventDbRow {
   readonly created_at: string;
   readonly actor_type: AuditActorType;
   readonly actor_id: string;
-  readonly decision: AdabDecisionKind | ModerationResolution;
+  readonly decision: AuditDecision;
   readonly reason_code: string;
   readonly rule_or_model_version: string;
   readonly region_shard: RegionShard;
@@ -44,7 +45,7 @@ export interface AuditEventDbRow {
 
 export interface QueryAuditEventsParams {
   readonly shard?: RegionShard;
-  readonly decision?: AdabDecisionKind | ModerationResolution;
+  readonly decision?: AuditDecision;
   readonly limit: number;
   readonly cursor?: DecodedKeysetCursor;
 }
@@ -116,6 +117,25 @@ export async function queryAuditEvents(
     .all<AuditEventDbRow>();
 
   return result.results ?? [];
+}
+
+export async function selectLatestAcceptedSubmissionAt(
+  db: D1Database,
+  shard: RegionShard,
+): Promise<string | null> {
+  const row = await db
+    .prepare(
+      `SELECT created_at
+       FROM audit_events
+       WHERE region_shard = ?
+         AND decision IN ('approved', 'flagged_review')
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1`,
+    )
+    .bind(shard)
+    .first<{ readonly created_at: string }>();
+
+  return row?.created_at ?? null;
 }
 
 export interface TelemetryCountsRow {

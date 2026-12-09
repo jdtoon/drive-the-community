@@ -1,14 +1,9 @@
 <script lang="ts">
-import type {
-  AdabDecisionKind,
-  AuditEvent,
-  ModerationResolution,
-  RegionShard,
-} from "@final-third/rpc-types";
+import type { AuditDecision, AuditEvent, RegionShard } from "@final-third/rpc-types";
 import { Badge, Button, SurfaceCard } from "@final-third/ui";
 
 export type ShardFilter = "all" | RegionShard;
-export type DecisionFilter = "all" | AdabDecisionKind | ModerationResolution;
+export type DecisionFilter = "all" | AuditDecision;
 
 interface Props {
   items: readonly AuditEvent[];
@@ -37,6 +32,7 @@ const DECISION_OPTIONS: readonly { readonly value: DecisionFilter; readonly labe
   { value: "approve", label: "Mod Approve" },
   { value: "remove", label: "Mod Remove" },
   { value: "confirm_crisis_hold", label: "Mod Crisis Hold" },
+  { value: "control_change", label: "Control Change" },
 ];
 
 let {
@@ -50,9 +46,7 @@ let {
   onloadmore,
 }: Props = $props();
 
-function decisionBadgeTone(
-  decision: AdabDecisionKind | ModerationResolution,
-): "qiyam" | "guidance" | "crisis" {
+function decisionBadgeTone(decision: AuditDecision): "qiyam" | "guidance" | "crisis" | "ops" {
   switch (decision) {
     case "approved":
     case "approve":
@@ -64,6 +58,8 @@ function decisionBadgeTone(
     case "confirm_crisis_hold":
     case "remove":
       return "crisis";
+    case "control_change":
+      return "ops";
   }
 }
 </script>

@@ -1,4 +1,10 @@
-import type { RegionShard } from "@final-third/rpc-types";
+import type { RegionShard, SlowModeSeconds } from "@final-third/rpc-types";
+
+export function normalizeSlowModeSeconds(raw: number): SlowModeSeconds {
+  if (raw >= 120) return 120;
+  if (raw > 0) return 30;
+  return 0;
+}
 
 export interface RegionControlDbRow {
   readonly region_shard: RegionShard;
@@ -11,7 +17,7 @@ export interface RegionControlDbRow {
 
 export interface UpsertRegionControlParams {
   readonly shard: RegionShard;
-  readonly slowMode: boolean;
+  readonly slowModeSeconds: SlowModeSeconds;
   readonly paused: boolean;
   readonly reasonNote: string;
   readonly updatedAt: string;
@@ -62,7 +68,7 @@ export async function upsertRegionControl(
     )
     .bind(
       params.shard,
-      params.slowMode ? 1 : 0,
+      params.slowModeSeconds,
       params.paused ? 1 : 0,
       params.reasonNote,
       params.updatedAt,

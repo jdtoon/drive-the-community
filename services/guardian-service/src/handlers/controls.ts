@@ -4,11 +4,13 @@ import {
   type RegionControlsSnapshot,
   type RegionShard,
   type SetRegionControlInput,
+  type SlowModeSeconds,
   setRegionControlInputSchema,
 } from "@final-third/rpc-types";
 import { sha256Hex } from "../crypto/hash.js";
 import { insertAuditEvent } from "../db/audit.js";
 import {
+  normalizeSlowModeSeconds,
   type RegionControlDbRow,
   selectAllRegionControls,
   upsertRegionControl,
@@ -27,6 +29,7 @@ function defaultRegionControl(shard: RegionShard): RegionControlState {
   return {
     shard,
     slowMode: false,
+    slowModeSeconds: 0,
     paused: false,
     reasonNote: "Normal operations",
     updatedBy: "system",
@@ -35,9 +38,11 @@ function defaultRegionControl(shard: RegionShard): RegionControlState {
 }
 
 function mapControlRow(row: RegionControlDbRow): RegionControlState {
+  const slowModeSeconds = normalizeSlowModeSeconds(row.slow_mode);
   return {
     shard: row.region_shard,
-    slowMode: row.slow_mode === 1,
+    slowMode: slowModeSeconds > 0,
+    slowModeSeconds,
     paused: row.paused === 1,
     reasonNote: row.reason_note,
     updatedBy: row.updated_by,
@@ -81,9 +86,13 @@ export async function handleSetRegionControl(
   const db = resolveAuditDb(env);
   const moderatorHash = await sha256Hex(parsed.moderatorId);
 
+  const slowModeSeconds: SlowModeSeconds =
+    parsed.slowModeSeconds !== undefined ? parsed.slowModeSeconds : parsed.slowMode ? 30 : 0;
+  const slowMode = slowModeSeconds > 0;
+
   await upsertRegionControl(db, {
     shard: parsed.shard,
-    slowMode: parsed.slowMode,
+    slowModeSeconds,
     paused: parsed.paused,
     reasonNote: parsed.reasonNote,
     updatedAt,
@@ -93,7 +102,8 @@ export async function handleSetRegionControl(
   const controlHash = await sha256Hex(
     JSON.stringify({
       shard: parsed.shard,
-      slowMode: parsed.slowMode,
+      slowMode,
+      slowModeSeconds,
       paused: parsed.paused,
       reasonNote: parsed.reasonNote,
       updatedAt,
@@ -102,7 +112,7 @@ export async function handleSetRegionControl(
 
   const reasonCode = parsed.paused
     ? "REGION_PAUSED"
-    : parsed.slowMode
+    : slowMode
       ? "REGION_SLOW_MODE"
       : "REGION_NORMAL";
 
@@ -118,14 +128,16 @@ export async function handleSetRegionControl(
     targetDuaId: null,
     textSha256: controlHash,
     metadataJson: JSON.stringify({
-      slowMode: parsed.slowMode,
+      slowMode,
+      slowModeSeconds,
       paused: parsed.paused,
     }),
   });
 
   return {
     shard: parsed.shard,
-    slowMode: parsed.slowMode,
+    slowMode,
+    slowModeSeconds,
     paused: parsed.paused,
     reasonNote: parsed.reasonNote,
     updatedBy: moderatorHash,

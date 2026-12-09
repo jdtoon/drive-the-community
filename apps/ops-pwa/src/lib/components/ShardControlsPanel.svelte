@@ -1,5 +1,11 @@
 <script lang="ts">
-import type { RegionControlsSnapshot, RegionControlState, RegionShard } from "@final-third/rpc-types";
+import {
+  type RegionControlsSnapshot,
+  type RegionControlState,
+  type RegionShard,
+  SLOW_MODE_SECONDS_OPTIONS,
+  type SlowModeSeconds,
+} from "@final-third/rpc-types";
 import { Badge, Button, ModalDialog, SurfaceCard } from "@final-third/ui";
 
 interface Props {
@@ -7,7 +13,7 @@ interface Props {
   isAuditor: boolean;
   onconfirm: (
     shard: RegionShard,
-    nextSlowMode: boolean,
+    nextSlowModeSeconds: SlowModeSeconds,
     nextPaused: boolean,
     reasonNote: string,
   ) => Promise<string | null>;
@@ -15,7 +21,7 @@ interface Props {
 
 interface PendingControlModal {
   readonly state: RegionControlState;
-  readonly nextSlowMode: boolean;
+  readonly nextSlowModeSeconds: SlowModeSeconds;
   readonly nextPaused: boolean;
   readonly actionLabel: string;
 }
@@ -33,18 +39,34 @@ const orderedControls = $derived([
   controls.controls.americas,
 ]);
 
-function openControlModal(
-  state: RegionControlState,
-  kind: "slowMode" | "paused",
-) {
-  const nextSlowMode = kind === "slowMode" ? !state.slowMode : state.slowMode;
-  const nextPaused = kind === "paused" ? !state.paused : state.paused;
+function openSlowModeModal(state: RegionControlState, nextSlowModeSeconds: SlowModeSeconds) {
+  if (isAuditor || state.slowModeSeconds === nextSlowModeSeconds) return;
   const actionLabel =
-    kind === "slowMode"
-      ? `${nextSlowMode ? "Enable" : "Disable"} Slow-Mode on ${state.shard.toUpperCase()}`
-      : `${nextPaused ? "Enable" : "Lift"} Emergency Pause on ${state.shard.toUpperCase()}`;
+    nextSlowModeSeconds === 0
+      ? `Disable Slow-Mode on ${state.shard.toUpperCase()}`
+      : `Set ${nextSlowModeSeconds}s Slow-Mode on ${state.shard.toUpperCase()}`;
 
-  modalState = { state, nextSlowMode, nextPaused, actionLabel };
+  modalState = {
+    state,
+    nextSlowModeSeconds,
+    nextPaused: state.paused,
+    actionLabel,
+  };
+  reasonNote = "";
+  modalError = null;
+}
+
+function openPauseModal(state: RegionControlState) {
+  if (isAuditor) return;
+  const nextPaused = !state.paused;
+  const actionLabel = `${nextPaused ? "Enable" : "Lift"} Emergency Pause on ${state.shard.toUpperCase()}`;
+
+  modalState = {
+    state,
+    nextSlowModeSeconds: state.slowModeSeconds,
+    nextPaused,
+    actionLabel,
+  };
   reasonNote = "";
   modalError = null;
 }
@@ -68,7 +90,7 @@ async function handleConfirm() {
   modalError = null;
   const err = await onconfirm(
     modalState.state.shard,
-    modalState.nextSlowMode,
+    modalState.nextSlowModeSeconds,
     modalState.nextPaused,
     trimmed,
   );
@@ -100,8 +122,8 @@ const trimmedLen = $derived(reasonNote.trim().length);
           <div class="control-card__head">
             <Badge tone="ops" mono>{ctrl.shard}</Badge>
             <div class="control-card__pills">
-              <Badge tone={ctrl.slowMode ? "guidance" : "neutral"} mono>
-                {ctrl.slowMode ? "SLOW-MODE ON" : "NORMAL PACE"}
+              <Badge tone={ctrl.slowModeSeconds > 0 ? "guidance" : "neutral"} mono>
+                {ctrl.slowModeSeconds > 0 ? `SLOW-MODE ${ctrl.slowModeSeconds}S` : "NORMAL PACE"}
               </Badge>
               <Badge tone={ctrl.paused ? "crisis" : "qiyam"} mono>
                 {ctrl.paused ? "PAUSED" : "ACTIVE"}
@@ -112,24 +134,31 @@ const trimmedLen = $derived(reasonNote.trim().length);
           <p class="control-card__note">{ctrl.reasonNote}</p>
           <span class="control-card__time">Updated: {ctrl.updatedAt}</span>
 
-          <div class="control-card__actions">
-            <Button
-              variant="secondary"
-              disabled={isAuditor}
-              aria-pressed={ctrl.slowMode}
-              onclick={() => openControlModal(ctrl, "slowMode")}
-            >
-              {ctrl.slowMode ? "Disable Slow-Mode" : "Enable Slow-Mode"}
-            </Button>
-            <Button
-              variant={ctrl.paused ? "primary" : "danger"}
-              disabled={isAuditor}
-              aria-pressed={ctrl.paused}
-              onclick={() => openControlModal(ctrl, "paused")}
-            >
-              {ctrl.paused ? "Resume Shard" : "Emergency Pause"}
-            </Button>
-          </div>
+          {#if !isAuditor}
+            <div class="control-card__slowmode" role="group" aria-label={`Slow-mode pacing for ${ctrl.shard.toUpperCase()}`}>
+              {#each SLOW_MODE_SECONDS_OPTIONS as seconds (seconds)}
+                <Button
+                  variant={ctrl.slowModeSeconds === seconds ? "primary" : "secondary"}
+                  aria-pressed={ctrl.slowModeSeconds === seconds}
+                  onclick={() => openSlowModeModal(ctrl, seconds)}
+                >
+                  {seconds === 0 ? "0s Off" : `${seconds}s`}
+                </Button>
+              {/each}
+            </div>
+
+            <div class="control-card__actions">
+              <Button
+                variant={ctrl.paused ? "primary" : "danger"}
+                aria-pressed={ctrl.paused}
+                onclick={() => openPauseModal(ctrl)}
+              >
+                {ctrl.paused ? "Resume Shard" : "Emergency Pause"}
+              </Button>
+            </div>
+          {:else}
+            <p class="control-card__readonly">Read-only view — moderator role required to change shard controls.</p>
+          {/if}
         </div>
       </SurfaceCard>
     {/each}
@@ -238,11 +267,19 @@ const trimmedLen = $derived(reasonNote.trim().length);
     overflow-wrap: anywhere;
   }
 
+  .control-card__slowmode,
   .control-card__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     padding-top: 4px;
+  }
+
+  .control-card__readonly {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--fg-muted);
   }
 
   .modal-label {

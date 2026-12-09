@@ -67,6 +67,7 @@ function createMockOpsEnv(overrides?: Partial<OpsGatewayEnv>) {
         emea: {
           shard: "emea",
           slowMode: false,
+          slowModeSeconds: 0,
           paused: false,
           reasonNote: "Normal operations",
           updatedBy: "system",
@@ -75,6 +76,7 @@ function createMockOpsEnv(overrides?: Partial<OpsGatewayEnv>) {
         apac: {
           shard: "apac",
           slowMode: false,
+          slowModeSeconds: 0,
           paused: false,
           reasonNote: "Normal operations",
           updatedBy: "system",
@@ -83,6 +85,7 @@ function createMockOpsEnv(overrides?: Partial<OpsGatewayEnv>) {
         americas: {
           shard: "americas",
           slowMode: false,
+          slowModeSeconds: 0,
           paused: false,
           reasonNote: "Normal operations",
           updatedBy: "system",
@@ -93,6 +96,7 @@ function createMockOpsEnv(overrides?: Partial<OpsGatewayEnv>) {
     setRegionControl: vi.fn(async (input) => ({
       shard: input.shard,
       slowMode: input.slowMode,
+      slowModeSeconds: input.slowModeSeconds ?? (input.slowMode ? 30 : 0),
       paused: input.paused,
       reasonNote: input.reasonNote,
       updatedBy: input.moderatorId,

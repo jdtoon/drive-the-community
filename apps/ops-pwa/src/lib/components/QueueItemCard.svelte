@@ -41,21 +41,19 @@ let { item, isAuditor, ondecide }: Props = $props();
       </div>
     </dl>
 
-    <footer class="queue-card__actions">
-      <Button variant="primary" disabled={isAuditor} onclick={() => ondecide(item, "approve")}>
-        Approve to Night Watch
-      </Button>
-      <Button variant="secondary" disabled={isAuditor} onclick={() => ondecide(item, "remove")}>
-        Remove &amp; Scrub
-      </Button>
-      <Button
-        variant="danger"
-        disabled={isAuditor}
-        onclick={() => ondecide(item, "confirm_crisis_hold")}
-      >
-        Confirm Crisis Hold
-      </Button>
-    </footer>
+    {#if !isAuditor}
+      <footer class="queue-card__actions">
+        <Button variant="primary" onclick={() => ondecide(item, "approve")}>
+          Approve to Night Watch
+        </Button>
+        <Button variant="secondary" onclick={() => ondecide(item, "remove")}>
+          Remove &amp; Scrub
+        </Button>
+        <Button variant="danger" onclick={() => ondecide(item, "confirm_crisis_hold")}>
+          Confirm Crisis Hold
+        </Button>
+      </footer>
+    {/if}
   </div>
 </SurfaceCard>
 
