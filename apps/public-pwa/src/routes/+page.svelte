@@ -28,6 +28,10 @@ import {
   mergeRecentArcs,
   mergeRegionalSnapshot,
 } from "$lib/state/horizon.js";
+import {
+  buildPreviewGlobeSnapshot,
+  buildSyntheticPreviewArc,
+} from "$lib/state/preview-mode.js";
 import { getShellStatusContext } from "$lib/state/shell-context.js";
 import {
   createNightStreamClient,
@@ -42,10 +46,11 @@ let selectedCity = $state<CuratedCity>(
   ),
 );
 let activeStreamShard = $state<CuratedCity["region"]>(untrack(() => selectedCity.region));
-let preview3am = $state(false);
 let cityPickerOpen = $state(false);
 let inspectedCityId = $state<string | null>(null);
 let wasInsideFinalThird = $state(false);
+let previewRecentArcs = $state<readonly GlobeRecentArc[]>([]);
+let previewArcStep = 0;
 
 let loadingSnapshot = $state(true);
 let snapshotFailed = $state(false);
@@ -61,6 +66,7 @@ let globe: ReturnType<typeof CelestialGlobe> | undefined = $state(undefined);
 let nightStream: NightStreamClient | null = null;
 
 const shellStatus = getShellStatusContext();
+const preview3am = $derived(shellStatus?.previewMode ?? false);
 
 const nightWindow = $derived(computeNightWindow(selectedCity.lat, selectedCity.lon, now));
 const band = $derived(computeActiveFinalThirdBand(now));
@@ -77,13 +83,23 @@ const wsDegraded = $derived(
   !offline && (wsState === "degraded" || (snapshotFailed && wsState !== "connected")),
 );
 
-const beacons = $derived(mergeBeaconsWithCities(snapshot, selectedCity));
-const ambientArcs = $derived(
-  recentArcs.slice(0, 4).map((arc, index) => mapRecentArcToGlobeEvent(arc, index, true)),
+const previewSnapshot = $derived(
+  preview3am ? buildPreviewGlobeSnapshot(selectedCity, now) : null,
+);
+const activeSnapshot = $derived(previewSnapshot ?? snapshot);
+const activeRecentArcs = $derived(
+  preview3am
+    ? mergeRecentArcs(previewRecentArcs, previewSnapshot?.recentArcs ?? [])
+    : recentArcs,
 );
 
-const liveLightsAwake = $derived(snapshot?.totalLightsAwake ?? 0);
-const liveCitiesCount = $derived(snapshot?.activeCitiesCount ?? 0);
+const beacons = $derived(mergeBeaconsWithCities(activeSnapshot, selectedCity));
+const ambientArcs = $derived(
+  activeRecentArcs.slice(0, 4).map((arc, index) => mapRecentArcToGlobeEvent(arc, index, true)),
+);
+
+const liveLightsAwake = $derived(activeSnapshot?.totalLightsAwake ?? 0);
+const liveCitiesCount = $derived(activeSnapshot?.activeCitiesCount ?? 0);
 
 const globeStageBadge = $derived.by(() => {
   if (modeState.isNightOrPreview) {
@@ -123,12 +139,40 @@ function handleSelectBeacon(beacon: GlobeBeacon | null): void {
   }
 }
 
+$effect(() => {
+  if (!preview3am) {
+    previewRecentArcs = [];
+    previewArcStep = 0;
+    return;
+  }
+
+  const emitArc = () => {
+    const arc = buildSyntheticPreviewArc(previewArcStep, selectedCity, new Date());
+    previewArcStep += 1;
+    previewRecentArcs = mergeRecentArcs(previewRecentArcs, [arc]);
+    globe?.pushArc({
+      kind: arc.type,
+      from: { lat: arc.fromLat, lon: arc.fromLon, label: arc.fromCity },
+      to: { lat: arc.toLat, lon: arc.toLon, label: arc.toCity },
+    });
+    whisperText = `Sample · ${formatArcWhisper(arc)}`;
+  };
+
+  emitArc();
+  const timer = window.setInterval(emitArc, 3500);
+  return () => {
+    window.clearInterval(timer);
+  };
+});
+
 function handleTogglePreview3am(): void {
   const next = !preview3am;
-  preview3am = next;
+  if (shellStatus !== null) {
+    shellStatus.previewMode = next;
+  }
   if (next) {
     globe?.flyTo(selectedCity.lon, selectedCity.lat);
-    whisperText = `Previewing 3 AM Night Watch centered on ${selectedCity.name}.`;
+    whisperText = `Previewing 3 AM Night Watch centered on ${selectedCity.name} (simulated activity).`;
   } else {
     globe?.flyTo(band.centerLon, 18);
     whisperText = "Returned to Daytime Watch view.";
@@ -309,7 +353,7 @@ onMount(() => {
       {nightWindow}
       mode={modeState.mode}
       hasDawnArrived={modeState.hasDawnArrived}
-      loading={loadingSnapshot}
+      loading={preview3am ? false : loadingSnapshot}
       {offline}
       {wsDegraded}
       {liveLightsAwake}

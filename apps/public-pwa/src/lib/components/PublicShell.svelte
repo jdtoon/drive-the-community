@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Badge } from "@final-third/ui";
 import type { Snippet } from "svelte";
+import { PREVIEW_BANNER_LABEL } from "$lib/state/preview-mode.js";
 import type { PublicNavKey, PublicShellStatus } from "$lib/state/shell-context.js";
 
 interface Props {
@@ -43,6 +44,24 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
       </div>
     </div>
   </header>
+
+  {#if status.previewMode}
+    <div class="preview-topbar" role="status" aria-live="polite">
+      <div class="preview-topbar__inner">
+        <span class="preview-topbar__label">
+          <span class="preview-topbar__dot" aria-hidden="true">●</span>
+          <span>{PREVIEW_BANNER_LABEL}</span>
+        </span>
+        <button
+          type="button"
+          class="preview-exit-btn"
+          onclick={() => status.onExitPreview?.()}
+        >
+          Exit Preview
+        </button>
+      </div>
+    </div>
+  {/if}
 
   <main class="public-main">
     {#if children}
@@ -153,6 +172,72 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
     align-items: center;
     gap: 6px;
     max-width: 100%;
+  }
+
+  .preview-topbar {
+    border-bottom: 1px solid var(--border-interactive);
+    background-color: var(--bg-card);
+    padding: 8px 11px;
+  }
+
+  @media (min-width: 390px) {
+    .preview-topbar {
+      padding: 8px 15px;
+    }
+  }
+
+  .preview-topbar__inner {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .preview-topbar__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    min-width: 0;
+  }
+
+  .preview-topbar__dot {
+    font-size: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .preview-exit-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 12px;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--accent);
+    background-color: var(--bg-elevated);
+    color: var(--fg-primary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease),
+      border-color var(--motion-duration-fast) var(--motion-ease);
+  }
+
+  .preview-exit-btn:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .preview-exit-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .public-main {

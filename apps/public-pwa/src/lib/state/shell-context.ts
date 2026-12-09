@@ -8,6 +8,8 @@ export interface PublicShellStatus {
   localTimeLabel: string | null;
   offline: boolean;
   wsDegraded: boolean;
+  previewMode: boolean;
+  onExitPreview: (() => void) | null;
 }
 
 const SHELL_CONTEXT_KEY = Symbol("final-third-public-shell");
@@ -19,6 +21,8 @@ export function createDefaultShellStatus(): PublicShellStatus {
     localTimeLabel: null,
     offline: false,
     wsDegraded: false,
+    previewMode: false,
+    onExitPreview: null,
   };
 }
 
