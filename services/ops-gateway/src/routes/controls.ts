@@ -38,6 +38,7 @@ export function createControlsRoutes(now: () => Date): Hono<OpsHonoContext> {
         guardian.setRegionControl({
           shard: parsedShard.data,
           slowMode: body.slowMode,
+          ...(body.slowModeSeconds !== undefined ? { slowModeSeconds: body.slowModeSeconds } : {}),
           paused: body.paused,
           reasonNote: body.reasonNote,
           moderatorId,

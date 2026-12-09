@@ -11,6 +11,7 @@ import {
   moderationResolutionSchema,
   regionShardSchema,
   sha256HexSchema,
+  slowModeSecondsSchema,
 } from "./common.js";
 import { optionalCharityCardSchema, qiyamPassagesPayloadSchema } from "./content.js";
 
@@ -88,6 +89,7 @@ export type ModDecisionRequest = z.infer<typeof modDecisionSchema>;
 
 export const regionControlSchema = z.object({
   slowMode: z.boolean(),
+  slowModeSeconds: slowModeSecondsSchema.optional(),
   paused: z.boolean(),
   reasonNote: z.string().trim().min(5, "Reason note must be at least 5 characters").max(500),
 });

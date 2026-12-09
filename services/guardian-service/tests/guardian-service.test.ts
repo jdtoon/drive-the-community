@@ -4,6 +4,7 @@ import { handleSetRegionControl } from "../src/handlers/controls.js";
 import { handleEvaluateSubmission } from "../src/handlers/evaluate.js";
 import {
   handleGetTelemetrySummary,
+  handleListAuditEvents,
   handleListReviewQueue,
   handleRecordModDecision,
 } from "../src/handlers/moderation.js";
@@ -333,12 +334,13 @@ describe("guardian-service audit log, moderation and controls", () => {
     );
   });
 
-  it("paused regions soft-reject without storing text", async () => {
-    await handleSetRegionControl(
+  it("paused regions soft-reject without storing text and log immutable control_change audit event", async () => {
+    const updated = await handleSetRegionControl(
       harness.env,
       {
         shard: "emea",
         slowMode: false,
+        slowModeSeconds: 0,
         paused: true,
         reasonNote: "Surge protection",
         moderatorId: "mod",
@@ -346,12 +348,82 @@ describe("guardian-service audit log, moderation and controls", () => {
       },
       deps,
     );
+    expect(updated.paused).toBe(true);
+    expect(updated.slowModeSeconds).toBe(0);
+
+    const audit = await handleListAuditEvents(harness.env, {
+      shard: "emea",
+      decision: "control_change",
+      limit: 10,
+    });
+    expect(audit.items).toHaveLength(1);
+    expect(audit.items[0]?.decision).toBe("control_change");
+    expect(audit.items[0]?.reasonCode).toBe("REGION_PAUSED");
+
     const out = await handleEvaluateSubmission(
       harness.env,
       buildEvaluateInput({ text: "Sincere paused region dua" }),
       deps,
     );
     expect(out.kind).toBe("soft_rejected");
+    if (out.kind === "soft_rejected") {
+      expect(out.reasonCode).toBe("REGION_PAUSED");
+    }
     expect(collectAllDbStrings(harness.db).some((s) => s.includes("Sincere paused"))).toBe(false);
+  });
+
+  it("enforces slowModeSeconds (30s/120s) immediately without storing rejected plaintext", async () => {
+    const control = await handleSetRegionControl(
+      harness.env,
+      {
+        shard: "emea",
+        slowMode: true,
+        slowModeSeconds: 120,
+        paused: false,
+        reasonNote: "Calm pacing during peak night watch",
+        moderatorId: "mod",
+        updatedAt: UPDATED_AT,
+      },
+      deps,
+    );
+    expect(control.slowMode).toBe(true);
+    expect(control.slowModeSeconds).toBe(120);
+
+    const first = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        text: "O Allah grant peace and mercy to our families tonight",
+        submittedAt: "2026-12-09T01:00:00.000Z",
+      }),
+      deps,
+    );
+    expect(first.kind).toBe("approved");
+
+    const throttled = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        text: "Secret slow-mode rejected dua text should never persist",
+        submittedAt: "2026-12-09T01:00:45.000Z",
+      }),
+      deps,
+    );
+    expect(throttled.kind).toBe("soft_rejected");
+    if (throttled.kind === "soft_rejected") {
+      expect(throttled.reasonCode).toBe("REGION_SLOW_MODE");
+      expect(throttled.guidance).toContain("120s");
+    }
+    expect(
+      collectAllDbStrings(harness.db).some((s) => s.includes("Secret slow-mode rejected")),
+    ).toBe(false);
+
+    const afterWindow = await handleEvaluateSubmission(
+      harness.env,
+      buildEvaluateInput({
+        text: "O Allah ease the burdens of everyone praying tonight",
+        submittedAt: "2026-12-09T01:02:01.000Z",
+      }),
+      deps,
+    );
+    expect(afterWindow.kind).toBe("approved");
   });
 });

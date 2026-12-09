@@ -1,12 +1,13 @@
 import { z } from "zod";
 import {
-  adabDecisionKindSchema,
+  auditDecisionSchema,
   duaCategorySchema,
   duaIdSchema,
   isoDatetimeSchema,
   moderationResolutionSchema,
   regionShardSchema,
   sha256HexSchema,
+  slowModeSecondsSchema,
 } from "./common.js";
 
 export const evaluateSubmissionInputSchema = z.object({
@@ -97,7 +98,7 @@ export type RecordModDecisionOutput = z.infer<typeof recordModDecisionOutputSche
 
 export const listAuditEventsInputSchema = z.object({
   shard: regionShardSchema.optional(),
-  decision: z.union([adabDecisionKindSchema, moderationResolutionSchema]).optional(),
+  decision: auditDecisionSchema.optional(),
   limit: z.number().int().min(1).max(100).optional(),
   cursor: z.string().trim().min(1).max(128).optional(),
 });
@@ -107,7 +108,7 @@ export const auditEventSchema = z.object({
   eventId: z.string().min(1),
   timestamp: isoDatetimeSchema,
   actorType: z.enum(["system_rule", "workers_ai", "moderator"]),
-  decision: z.union([adabDecisionKindSchema, moderationResolutionSchema]),
+  decision: auditDecisionSchema,
   reasonCode: z.string().min(1),
   ruleOrModelVersion: z.string().min(1),
   shard: regionShardSchema,
@@ -124,6 +125,7 @@ export type ListAuditEventsOutput = z.infer<typeof listAuditEventsOutputSchema>;
 export const regionControlStateSchema = z.object({
   shard: regionShardSchema,
   slowMode: z.boolean(),
+  slowModeSeconds: slowModeSecondsSchema,
   paused: z.boolean(),
   reasonNote: z.string().max(500),
   updatedBy: z.string().min(1),
@@ -143,6 +145,7 @@ export type RegionControlsSnapshot = z.infer<typeof regionControlsSnapshotSchema
 export const setRegionControlInputSchema = z.object({
   shard: regionShardSchema,
   slowMode: z.boolean(),
+  slowModeSeconds: slowModeSecondsSchema.optional(),
   paused: z.boolean(),
   reasonNote: z.string().trim().min(5).max(500),
   moderatorId: z.string().trim().min(1).max(128),

@@ -5,7 +5,7 @@ import type { Snippet } from "svelte";
 
 interface Props {
   title: string;
-  activeNav: "home" | "inbox" | "audit";
+  activeNav: "home" | "inbox" | "audit" | "showcase";
   session?: OpsSessionResponse | null;
   onsignout?: () => void;
   children?: Snippet;
@@ -56,6 +56,13 @@ let { title, activeNav, session = null, onsignout, children }: Props = $props();
           aria-current={activeNav === "audit" ? "page" : undefined}
         >
           Telemetry &amp; Audit
+        </a>
+        <a
+          href="/showcase"
+          class="ops-nav__link {activeNav === 'showcase' ? 'ops-nav__link--active' : ''}"
+          aria-current={activeNav === "showcase" ? "page" : undefined}
+        >
+          Judge Showcase
         </a>
       </div>
 

@@ -7,8 +7,8 @@ import {
 } from "@final-third/rpc-types";
 import { classifyWithWorkersAi } from "../ai/classifier.js";
 import { sha256Hex } from "../crypto/hash.js";
-import { insertAuditEvent } from "../db/audit.js";
-import { selectRegionControl } from "../db/controls.js";
+import { insertAuditEvent, selectLatestAcceptedSubmissionAt } from "../db/audit.js";
+import { normalizeSlowModeSeconds, selectRegionControl } from "../db/controls.js";
 import { insertModerationQueueItem } from "../db/queue.js";
 import { canonicalizeIsoUtc, parseRpcInput, resolveAuditDb } from "../db/validation.js";
 import type { GuardianServiceEnv } from "../env.js";
@@ -39,7 +39,7 @@ export async function handleEvaluateSubmission(
   const submittedAt = canonicalizeIsoUtc(parsed.submittedAt);
   const db = resolveAuditDb(env);
 
-  // 1. Region Controls Check (zero plaintext persisted if paused)
+  // 1. Region Controls Check (zero plaintext persisted if paused or slow-moded)
   const regionControl = await selectRegionControl(db, parsed.shard);
   if (regionControl !== null && regionControl.paused === 1) {
     return {
@@ -48,6 +48,23 @@ export async function handleEvaluateSubmission(
       guidance: REGION_PAUSED_GUIDANCE,
       ruleOrModelVersion: REGION_CONTROL_VERSION,
     };
+  }
+
+  const slowModeSeconds =
+    regionControl !== null ? normalizeSlowModeSeconds(regionControl.slow_mode) : 0;
+  if (slowModeSeconds > 0) {
+    const latestAcceptedAt = await selectLatestAcceptedSubmissionAt(db, parsed.shard);
+    if (latestAcceptedAt !== null) {
+      const elapsedMs = Date.parse(submittedAt) - Date.parse(latestAcceptedAt);
+      if (Number.isFinite(elapsedMs) && elapsedMs < slowModeSeconds * 1000) {
+        return {
+          kind: "soft_rejected",
+          reasonCode: "REGION_SLOW_MODE",
+          guidance: `This region is in calm slow-mode (${slowModeSeconds}s pacing). Your words were not saved — please try again in a moment.`,
+          ruleOrModelVersion: REGION_CONTROL_VERSION,
+        };
+      }
+    }
   }
 
   // 2. Layer 1 (@final-third/adab-rules)
