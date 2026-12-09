@@ -9,6 +9,7 @@
  */
 
 export const RECEIPT_STORAGE_KEY = "final-third.receipts.v1";
+export const WATCHER_SESSION_STORAGE_KEY = "final-third.watcher-session.v1";
 export const IMPORT_FRAGMENT_KEY = "import";
 export const PREVIEW_SNIPPET_MAX = 48;
 export const MAX_STORED_RECEIPTS = 50;
@@ -116,7 +117,55 @@ export function parseImportFragment(fragment: string): StoredReceipt | null {
   }
 }
 
-/** The only place in the app allowed to touch localStorage (P3 private receipt vault). */
+/** Removes a receipt by duaId from local storage. Returns false if storage is unavailable. */
+export function removeReceipt(storage: ReceiptStorage, duaId: string): boolean {
+  try {
+    const next = loadReceipts(storage).filter((r) => r.duaId !== duaId);
+    storage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns a stable, anonymous per-device session ID for idempotent Ameen recording.
+ * Generated with crypto.randomUUID() and kept strictly on-device.
+ */
+export function getOrCreateWatcherSessionId(
+  storage: ReceiptStorage,
+  generateId: () => string = () => crypto.randomUUID(),
+): string {
+  try {
+    const existing = storage.getItem(WATCHER_SESSION_STORAGE_KEY);
+    if (existing !== null && existing.trim().length >= 16) {
+      return existing.trim();
+    }
+    const created = generateId();
+    storage.setItem(WATCHER_SESSION_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return generateId();
+  }
+}
+
+/** Computes lowercase 64-char SHA-256 hex digest using Web Crypto. */
+export async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Masks a receipt token for calm UI display (never reveals full secret). */
+export function maskReceiptToken(token: string): string {
+  if (token.length <= 8) return "••••";
+  const prefixEnd = token.indexOf("_", token.indexOf("_") + 1);
+  const prefix = prefixEnd > 0 && prefixEnd < 16 ? token.slice(0, prefixEnd + 1) : "";
+  const tail = token.slice(-4);
+  return `${prefix}••••${tail}`;
+}
+
+/** The only place in the app allowed to touch localStorage (P3/P4 private receipt vault). */
 export function getDeviceStorage(): ReceiptStorage {
   return globalThis.localStorage;
 }
