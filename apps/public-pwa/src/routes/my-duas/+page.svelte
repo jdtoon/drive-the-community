@@ -265,6 +265,12 @@ function categoryLabel(category: string): string {
                 <Button variant="secondary" onclick={() => handleCopyLink(receipt)}>
                   Copy Receipt Link
                 </Button>
+                <a
+                  class="share-card-link"
+                  href={`/share?ameens=${live?.ameenCount ?? 0}&city=${encodeURIComponent(live?.cityLabel ?? "Somewhere on Earth")}`}
+                >
+                  Share Card
+                </a>
                 <Button
                   variant="danger"
                   disabled={offline}
@@ -491,6 +497,30 @@ function categoryLabel(category: string): string {
     gap: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--border-subtle);
+  }
+
+  .share-card-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--border-interactive);
+    background-color: var(--bg-subtle);
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .share-card-link:hover {
+    border-color: var(--accent);
+  }
+
+  .share-card-link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .live-region {
