@@ -84,12 +84,14 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
 - `DuaCard` (reticle corners): Head (`CategoryChip` + `City · ago`) · `يَا رَبّ` · Editorial serif `<blockquote>` · Footer (`● 42 quiet Ameens tonight` + `⚑ Flag` button `>= 44px` hit target) · `AmeenWhisper` (`aria-live="polite"`): *"And for you the same · وَلَكَ بِمِثْلٍ"*
 - `DeckActions`: Primary `Say Ameen` / `Ameen Sent · Arc Rising ✦` · Secondary row (`Next Quiet Dua →`, `Quiet Qiyam`)
 - `FlagModal` (overlay dialog): Discreet report reason selector (`Inappropriate or off-topic`, `Personal contact info`, `Spam or promotion`) · `Submit Discreet Report` / `Cancel`
+- *Implementation (`P4`)*: Live at `/watch` in `apps/public-pwa` with `src/lib/state/watch.ts`, `FlagModal.svelte`, idempotent `X-Device-Session` Ameen recording, `وَلَكَ بِمِثْلٍ` `aria-live="polite"` whisper, and calm `All Caught Up` / offline states.
 
 ### `05 · My Private Duas & Receipts`
 - `AppTopbar`: `MY RECEIPTS` · `ON-DEVICE ONLY`
 - `ImportReceiptBar`: Compact expandable or inline form for `thl_<shard>_...` token + `Import Receipt` button (`44px`) + inline validation message
 - `ReceiptList`: Ephemeral cards showing category, coarse city, `48h` remaining / `Expired` badge, live Ameen count + broad cities reached, and action row (`Copy Token`, `Share Card`, `Delete Now` — all `>= 44px`)
 - `DeleteConfirmModal`: Focus-trapped confirmation (*"Remove this dua permanently? It will be erased immediately from the active shard and this device."*) · `Delete Permanently` / `Keep Dua`
+- *Implementation (`P4`)*: Live at `/my-duas` in `apps/public-pwa` with `src/lib/state/my-duas.ts`, `DeleteReceiptModal.svelte`, SHA-256 hash-only lookup (`POST /api/my-duas/lookup`), `#import=` fragment auto-import/copy, and immediate hard-delete (`DELETE /api/duas/:id`).
 
 ### `06 · Quiet Qiyam Companion`
 - `AppTopbar`: `QUIET QIYAM` · `OLED NIGHT` (plus `OFFLINE READY` pill when offline)
