@@ -46,8 +46,15 @@ async function handleNavigationRequest(request: Request): Promise<Response> {
   }
 
   const cache = await caches.open(CACHE);
-  const cachedIndex = (await cache.match("/index.html")) ?? (await cache.match("/"));
+  const cachedIndex = (await cache.match("/")) ?? (await cache.match("/index.html"));
   if (cachedIndex) {
+    if (cachedIndex.redirected) {
+      return new Response(cachedIndex.body, {
+        status: cachedIndex.status,
+        statusText: cachedIndex.statusText,
+        headers: cachedIndex.headers,
+      });
+    }
     return cachedIndex;
   }
 
