@@ -99,12 +99,14 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
 - `ContentTabs`: Two-button `tablist` (`Quran` | `Prophetic Duas`, each `>= 44px`)
 - `VerseOrDuaCard`: Surah/source eyebrow + `▶ Listen` / `❚❚ Pause` / `Loading audio…` / `Silent Reading` button · Arabic `Noto Naskh Arabic` text (`line-height: 1.98`) · English translation · Metadata footer (`Quran Foundation · Read-Only · Offline Cached`)
 - `CharityWhisper` (optional, omitted cleanly on API error): *"Seal the night with hidden charity"* · `Optional · LaunchGood Emergency Relief`
+- *Implementation (`P5`)*: Live at `/qiyam` in `apps/public-pwa` with `FajrArcPanel.svelte`, `CharityWhisper.svelte`, `src/lib/state/qiyam.ts`, and `src/lib/qiyam/offline-passages.ts` (10 bundled Quran night passages + 5 Prophetic night duas, plus offline navigation fallback in `src/service-worker.ts`).
 
 ### `07 · Zero-PII 9:16 Shareable Night Card`
 - `AppTopbar`: `SHARE NIGHT CARD` · `ZERO PII`
 - `ShareCardStage`: 9:16 Obsidian & Dawn Copper astrolabe `<canvas>` / rendered preview card displaying only watch timestamp, coarse city horizon, Fajr countdown, and aggregate Ameen milestone (never dua text or receipt tokens)
 - `ZeroPiiGuaranteeBadge`: `"Verified Zero-PII · No dua text or identity included"`
 - `ShareActions`: Primary `Share Card` (Web Share API, falls back to copy summary) · Secondary `Download PNG`
+- *Implementation (`P5`)*: Live at `/share` in `apps/public-pwa` (also linked from `/my-duas`) with `src/lib/share/render-night-card.ts` (`1080×1920` 9:16 Canvas PNG exporter using `@final-third/design-tokens` with strictly zero dua text or personal identifiers, `navigator.share({ files })` + PNG download fallback).
 
 ### `08 · Private Ops — Adab Review Inbox (`apps/ops-pwa`)`
 - `OpsTopbar`: `--ops-surface: #22162B` header background · `OPS · ADAB REVIEW INBOX` · `Cache-Control: no-store` badge · `Cloudflare Access` status pill

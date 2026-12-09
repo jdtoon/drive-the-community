@@ -13,6 +13,7 @@ export default {
         "script-src": ["self"],
         "style-src": ["self", "unsafe-inline"],
         "img-src": ["self", "data:", "blob:"],
+        "media-src": ["self", "https:", "blob:"],
         "font-src": ["self"],
         "connect-src": ["self", "wss:"],
         "manifest-src": ["self"],
