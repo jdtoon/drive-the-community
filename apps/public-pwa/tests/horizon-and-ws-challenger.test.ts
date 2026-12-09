@@ -472,7 +472,10 @@ describe("P2 challenger probes: privacy and purity static invariants", () => {
     for (const file of srcFiles) {
       const content = readFileSync(file, "utf8");
       expect(content.includes("navigator.geolocation"), `${file} geolocation`).toBe(false);
-      expect(/\blocalStorage\b/.test(content), `${file} localStorage`).toBe(false);
+      // P3: the on-device receipt vault is the sole permitted localStorage user.
+      if (!/storage[\\/]receipts\.ts$/.test(file)) {
+        expect(/\blocalStorage\b/.test(content), `${file} localStorage`).toBe(false);
+      }
       expect(/\bsessionStorage\b/.test(content), `${file} sessionStorage`).toBe(false);
       expect(/\bindexedDB\b/.test(content), `${file} indexedDB`).toBe(false);
       expect(content.includes("document.cookie"), `${file} document.cookie`).toBe(false);

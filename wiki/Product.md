@@ -76,6 +76,7 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
   - *Soft-Rejected*: Amber badge (`ADAB GUIDANCE · NOTHING SAVED`) · Exact reason guidance card · Preserved editable draft preview · Primary CTA (`Edit Gently & Retry`)
   - *Borderline Hold*: Neutral moonstone badge (`GUARDIAN REVIEW · HELD PRIVATELY`) · Explanation copy · Private receipt preview · CTA (`View My Receipts`)
   - *Crisis Care Sanctuary*: Quiet Rose badge (`CARE SANCTUARY · KEPT PRIVATE`) · Reassurance copy (*"Your words were kept completely private and were not posted or stored"*) · Helpline table (`SADAG 24h`, `988`, `UK NHS 111 / Samaritans`, `findahelpline.com`) · Primary CTA (`Sit in Quiet Qiyam`)
+  - *Implementation (`P3`)*: Live at `/compose` in `apps/public-pwa` with `src/lib/storage/receipts.ts` (sole `localStorage` vault, `#import=` fragment export only), `src/lib/state/composer.ts`, `CareSanctuary.svelte`, and `ReceiptPanel.svelte`.
 
 ### `04 · Night Watch Single-Card Ameen Deck`
 - `AppTopbar`: `NIGHT WATCH` · `FAJR · 01:38` (or `PREVIEW 3 AM WATCH` amber/copper badge when previewing)
