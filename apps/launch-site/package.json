@@ -1,0 +1,19 @@
+{
+  "name": "@final-third/launch-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5175",
+    "build": "vite build",
+    "preview": "vite preview --port 4175",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@final-third/design-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}

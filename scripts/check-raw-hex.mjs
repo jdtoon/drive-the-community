@@ -14,6 +14,7 @@ export const DEFAULT_TARGETS = [
   "packages/ui/showcase",
   "apps/public-pwa/src",
   "apps/ops-pwa/src",
+  "apps/launch-site/src",
 ];
 
 const SCANNED_EXTENSIONS = new Set([".svelte", ".css", ".ts", ".tsx", ".js", ".mjs"]);

@@ -21,6 +21,7 @@
       "deployTrigger": "merge-to-main",
       "publicWorker": "final-third-public-pwa-staging",
       "opsWorker": "final-third-ops-pwa-staging",
+      "launchWorker": "final-third-launch-staging",
       "publicGateway": "final-third-public-gw-staging",
       "opsGateway": "final-third-ops-gw-staging",
       "services": [
@@ -53,6 +54,7 @@
       "deployTrigger": "manual-pinned-sha-promotion",
       "publicWorker": "final-third-public-pwa",
       "opsWorker": "final-third-ops-pwa",
+      "launchWorker": "final-third-launch",
       "publicGateway": "final-third-public-gw",
       "opsGateway": "final-third-ops-gw",
       "services": [

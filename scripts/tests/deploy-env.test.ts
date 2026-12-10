@@ -186,6 +186,7 @@ describe("CLI arg parsing, --env validation & deterministic deploy plan", () => 
     ).toEqual([
       "final-third-public-pwa",
       "final-third-ops-pwa",
+      "final-third-launch",
       "final-third-public-gw",
       "final-third-ops-gw",
       "final-third-dua",

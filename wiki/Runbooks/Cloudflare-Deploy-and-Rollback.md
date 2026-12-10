@@ -20,6 +20,7 @@
 | Ops Gateway | `https://final-third-ops-gw-staging.drivethecommunity.workers.dev` | `https://final-third-ops-gw.drivethecommunity.workers.dev` |
 | Public PWA | `https://final-third-public-pwa-staging.drivethecommunity.workers.dev` | `https://final-third-public-pwa.drivethecommunity.workers.dev` |
 | Ops PWA | `https://final-third-ops-pwa-staging.drivethecommunity.workers.dev` | `https://final-third-ops-pwa.drivethecommunity.workers.dev` |
+| Launch Site | `https://final-third-launch-staging.drivethecommunity.workers.dev` | `https://final-third-launch.drivethecommunity.workers.dev` |
 
 ---
 
@@ -43,7 +44,7 @@ Deterministic 6-step order:
 2. **Additive D1 Migrations:** Applies pending SQL migrations in deterministic order `directoryAudit` (`services/guardian-service`) → `emea` → `apac` → `americas` (`services/dua-service`) using `wrangler d1 migrations apply <dbName> -c <config> --env <env> --remote` whenever the service config and non-empty `migrations/` directory exist.
 3. **Internal RPC Services:** Deploys `dua-service`, `guardian-service`, `night-hub-service`, and `content-service` (`--env <env>`) if present.
 4. **Edge Gateways:** Deploys `services/public-gateway` and `services/ops-gateway` (`--env <env>`).
-5. **Static Assets PWAs:** Builds and deploys `apps/public-pwa` and `apps/ops-pwa` (`--env <env>`) if present.
+5. **Static Assets PWAs & Launch Site:** Builds and deploys `apps/public-pwa`, `apps/ops-pwa`, and `apps/launch-site` (`--env <env>`) if present.
 6. **Post-Deploy Verification:** Polls `/health` on both gateways (exponential backoff up to 60s, asserting `200 { "status": "ok" }`) and verifies `GET /ops/api/queue` on `ops-gateway` fails closed with `401` and `Cache-Control: no-store`.
 
 ---
