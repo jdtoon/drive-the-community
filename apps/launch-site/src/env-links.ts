@@ -2,10 +2,8 @@ export type LaunchEnvironment = "staging" | "production";
 
 export interface LaunchLinks {
   readonly environment: LaunchEnvironment;
-  readonly envBadge: string;
   readonly publicPwaUrl: string;
   readonly previewWatchUrl: string;
-  readonly opsShowcaseUrl: string;
   readonly canonicalUrl: string;
 }
 
@@ -17,22 +15,16 @@ const ENV_ORIGINS: Readonly<
     {
       readonly launch: string;
       readonly publicPwa: string;
-      readonly opsPwa: string;
-      readonly badge: string;
     }
   >
 > = {
   staging: {
     launch: `https://final-third-launch-staging.${WORKERS_DEV_DOMAIN}`,
     publicPwa: `https://final-third-public-pwa-staging.${WORKERS_DEV_DOMAIN}`,
-    opsPwa: `https://final-third-ops-pwa-staging.${WORKERS_DEV_DOMAIN}`,
-    badge: "Staging",
   },
   production: {
     launch: `https://final-third-launch.${WORKERS_DEV_DOMAIN}`,
     publicPwa: `https://final-third-public-pwa.${WORKERS_DEV_DOMAIN}`,
-    opsPwa: `https://final-third-ops-pwa.${WORKERS_DEV_DOMAIN}`,
-    badge: "Live",
   },
 };
 
@@ -50,10 +42,8 @@ export function resolveLaunchLinks(hostname: string): LaunchLinks {
 
   return {
     environment,
-    envBadge: origins.badge,
     publicPwaUrl: `${origins.publicPwa}/`,
     previewWatchUrl: `${origins.publicPwa}/?preview=3am`,
-    opsShowcaseUrl: `${origins.opsPwa}/showcase`,
     canonicalUrl: `${origins.launch}/`,
   };
 }

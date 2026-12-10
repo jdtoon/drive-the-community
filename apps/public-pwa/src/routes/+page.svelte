@@ -9,7 +9,6 @@ import {
   computeActiveFinalThirdBand,
   computeNightWindow,
 } from "@final-third/solar-math";
-import { Badge } from "@final-third/ui";
 import { onMount, untrack } from "svelte";
 import CityPickerModal from "$lib/components/CityPickerModal.svelte";
 import HorizonSheet from "$lib/components/HorizonSheet.svelte";
@@ -18,11 +17,6 @@ import {
   buildCityIcsPayload,
   deriveHorizonMode,
   detectInitialCity,
-  formatActiveBandSummary,
-  formatArcWhisper,
-  formatCountdownMinutes,
-  formatTimeInTimezone,
-  getActiveCitiesInFinalThird,
   mapRecentArcToGlobeEvent,
   mergeBeaconsWithCities,
   mergeRecentArcs,
@@ -36,7 +30,6 @@ import { getShellStatusContext } from "$lib/state/shell-context.js";
 import {
   createNightStreamClient,
   type NightStreamClient,
-  type NightStreamConnectionState,
 } from "$lib/ws/night-stream.js";
 
 let now = $state(new Date());
@@ -52,15 +45,10 @@ let wasInsideFinalThird = $state(false);
 let previewRecentArcs = $state<readonly GlobeRecentArc[]>([]);
 let previewArcStep = 0;
 
-let loadingSnapshot = $state(true);
-let snapshotFailed = $state(false);
 let offline = $state(false);
-let wsState = $state<NightStreamConnectionState>("connecting");
 let snapshot = $state<GlobePresenceSnapshot | null>(null);
 let recentArcs = $state<readonly GlobeRecentArc[]>([]);
-let whisperText = $state<string>(
-  "Drag globe or use arrow keys to explore active cities in the last third of the night.",
-);
+let announcement = $state("");
 
 let globe: ReturnType<typeof CelestialGlobe> | undefined = $state(undefined);
 let nightStream: NightStreamClient | null = null;
@@ -70,17 +58,12 @@ const preview3am = $derived(shellStatus?.previewMode ?? false);
 
 const nightWindow = $derived(computeNightWindow(selectedCity.lat, selectedCity.lon, now));
 const band = $derived(computeActiveFinalThirdBand(now));
-const activeBandCities = $derived(getActiveCitiesInFinalThird(now));
 const modeState = $derived(
   deriveHorizonMode({
     window: nightWindow,
     preview3am,
     wasInsideFinalThird,
   }),
-);
-
-const wsDegraded = $derived(
-  !offline && (wsState === "degraded" || (snapshotFailed && wsState !== "connected")),
 );
 
 const previewSnapshot = $derived(
@@ -98,16 +81,6 @@ const ambientArcs = $derived(
   activeRecentArcs.slice(0, 4).map((arc, index) => mapRecentArcToGlobeEvent(arc, index, true)),
 );
 
-const liveLightsAwake = $derived(activeSnapshot?.totalLightsAwake ?? 0);
-const liveCitiesCount = $derived(activeSnapshot?.activeCitiesCount ?? 0);
-
-const globeStageBadge = $derived.by(() => {
-  if (modeState.isNightOrPreview) {
-    return `FAJR IN ${formatCountdownMinutes(nightWindow.minutesUntilFajr)} · YOUR BAND IS LIVE`;
-  }
-  return formatActiveBandSummary(activeBandCities);
-});
-
 $effect(() => {
   if (nightWindow.isInsideFinalThird) {
     wasInsideFinalThird = true;
@@ -116,27 +89,11 @@ $effect(() => {
 
 $effect(() => {
   if (shellStatus === null) return;
-  shellStatus.modeBadge =
-    modeState.mode === "night"
-      ? "LOCAL NIGHT"
-      : modeState.mode === "preview"
-        ? "PREVIEW 3 AM WATCH"
-        : "DAYTIME WATCH";
-  shellStatus.modeTone =
-    modeState.mode === "night" ? "qiyam" : modeState.mode === "preview" ? "accent" : "neutral";
-  shellStatus.localTimeLabel = formatTimeInTimezone(now, selectedCity.timezone);
   shellStatus.offline = offline;
-  shellStatus.wsDegraded = wsDegraded;
 });
 
 function handleSelectBeacon(beacon: GlobeBeacon | null): void {
   inspectedCityId = beacon?.id ?? null;
-  if (beacon !== null) {
-    whisperText =
-      beacon.activeCount > 0
-        ? `${beacon.label} · ${beacon.activeCount} lights awake`
-        : `${beacon.label} · Standby watch`;
-  }
 }
 
 $effect(() => {
@@ -157,7 +114,6 @@ $effect(() => {
       from: { lat: arc.fromLat, lon: arc.fromLon, label: arc.fromCity },
       to: { lat: arc.toLat, lon: arc.toLon, label: arc.toCity },
     });
-    whisperText = `Sample · ${formatArcWhisper(arc)}`;
   };
 
   untrack(emitArc);
@@ -174,10 +130,8 @@ function handleTogglePreview3am(): void {
   }
   if (next) {
     globe?.flyTo(selectedCity.lon, selectedCity.lat);
-    whisperText = `Previewing 3 AM Night Watch centered on ${selectedCity.name} (simulated activity).`;
   } else {
     globe?.flyTo(band.centerLon, 18);
-    whisperText = "Returned to Daytime Watch view.";
   }
 }
 
@@ -193,7 +147,7 @@ function handleSelectCity(city: CuratedCity): void {
     lat: city.lat,
     lon: city.lon,
   });
-  whisperText = `Horizon updated to ${city.name} (${city.region.toUpperCase()} band).`;
+  announcement = `City changed to ${city.name}.`;
 }
 
 function handleDownloadIcs(): void {
@@ -210,30 +164,19 @@ function handleDownloadIcs(): void {
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 1000);
-  whisperText = `Saved tonight's Thuluth calendar reminder (${payload.filename}).`;
+  announcement = "Calendar reminder saved.";
 }
 
 async function hydrateSnapshot(): Promise<void> {
-  if (!navigator.onLine) {
-    loadingSnapshot = false;
-    return;
-  }
-  loadingSnapshot = true;
-  snapshotFailed = false;
+  if (!navigator.onLine) return;
   try {
     const response = await fetch("/api/globe/snapshot", {
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) {
-      snapshotFailed = true;
-      return;
-    }
+    if (!response.ok) return;
     const json: unknown = await response.json();
     const parsed = globePresenceSnapshotSchema.safeParse(json);
-    if (!parsed.success) {
-      snapshotFailed = true;
-      return;
-    }
+    if (!parsed.success) return;
     if (snapshot === null) {
       snapshot = parsed.data;
     } else {
@@ -243,9 +186,7 @@ async function hydrateSnapshot(): Promise<void> {
       recentArcs = mergeRecentArcs(recentArcs, parsed.data.recentArcs);
     }
   } catch {
-    snapshotFailed = true;
-  } finally {
-    loadingSnapshot = false;
+    // The globe still works without live presence; the stream retries on its own.
   }
 }
 
@@ -269,12 +210,9 @@ onMount(() => {
       };
       snapshot = mergeRegionalSnapshot(snapshot, enrichedRegional, activeStreamShard);
       recentArcs = mergeRecentArcs(recentArcs, arcs);
-      loadingSnapshot = false;
-      snapshotFailed = false;
     },
     onPresence: (nextSnapshot) => {
       snapshot = mergeRegionalSnapshot(snapshot, nextSnapshot, activeStreamShard);
-      loadingSnapshot = false;
     },
     onArc: (arc) => {
       recentArcs = mergeRecentArcs(recentArcs, [arc]);
@@ -283,10 +221,6 @@ onMount(() => {
         from: { lat: arc.fromLat, lon: arc.fromLon, label: arc.fromCity },
         to: { lat: arc.toLat, lon: arc.toLon, label: arc.toCity },
       });
-      whisperText = formatArcWhisper(arc);
-    },
-    onConnectionState: (state) => {
-      wsState = state;
     },
   });
   nightStream = client;
@@ -299,7 +233,6 @@ onMount(() => {
   };
   const onOffline = () => {
     offline = true;
-    loadingSnapshot = false;
     client.setOnline(false);
   };
 
@@ -321,17 +254,11 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Thuluth — Global Night Watch</title>
+  <title>Thuluth</title>
 </svelte:head>
 
-<section class="home-grid" aria-label="Celestial Globe and Local Horizon">
+<section class="home-grid" aria-label="Globe and prayer times">
   <div class="globe-stage-col">
-    <div class="stage-status-row">
-      <Badge tone={modeState.isNightOrPreview ? "qiyam" : "accent"} mono>
-        {globeStageBadge}
-      </Badge>
-    </div>
-
     <CelestialGlobe
       bind:this={globe}
       {beacons}
@@ -344,9 +271,6 @@ onMount(() => {
       onSelectBeacon={handleSelectBeacon}
     />
 
-    <p class="whisper-ticker" aria-live="polite">
-      {whisperText}
-    </p>
   </div>
 
   <div class="horizon-col">
@@ -355,11 +279,6 @@ onMount(() => {
       {nightWindow}
       mode={modeState.mode}
       hasDawnArrived={modeState.hasDawnArrived}
-      loading={preview3am ? false : loadingSnapshot}
-      {offline}
-      {wsDegraded}
-      {liveLightsAwake}
-      {liveCitiesCount}
       onOpenCityPicker={() => {
         cityPickerOpen = true;
       }}
@@ -367,6 +286,7 @@ onMount(() => {
       onDownloadIcs={handleDownloadIcs}
     />
   </div>
+  <p class="sr-only" aria-live="polite">{announcement}</p>
 </section>
 
 <CityPickerModal
@@ -382,7 +302,7 @@ onMount(() => {
   .home-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 4px;
     align-items: start;
   }
 
@@ -398,30 +318,18 @@ onMount(() => {
     min-width: 0;
   }
 
-  .globe-stage-col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  @media (min-width: 960px) {
+    .horizon-col {
+      align-self: center;
+    }
   }
 
-  .stage-status-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .whisper-ticker {
-    margin: 0;
-    min-height: 20px;
-    padding: 8px 10px;
-    border-radius: var(--radius-button);
-    background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.4;
-    color: var(--fg-secondary);
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 </style>

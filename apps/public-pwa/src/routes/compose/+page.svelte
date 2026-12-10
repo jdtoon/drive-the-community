@@ -4,9 +4,10 @@ import {
   type CuratedCity,
   computeActiveFinalThirdBand,
 } from "@final-third/solar-math";
-import { Badge, Button, CategoryChip, SurfaceCard } from "@final-third/ui";
+import { Button, CategoryChip } from "@final-third/ui";
 import { tick } from "svelte";
 import CareSanctuary from "$lib/components/CareSanctuary.svelte";
+import HowItWorks from "$lib/components/HowItWorks.svelte";
 import ReceiptPanel from "$lib/components/ReceiptPanel.svelte";
 import { CelestialGlobe } from "$lib/globe/index.js";
 import {
@@ -19,6 +20,7 @@ import {
   DUA_MAX_CHARS,
   type OriginChoice,
   PRIVACY_PLEDGE,
+  rejectionMessage,
   submitDua,
   UNKNOWN_ORIGIN_LABEL,
 } from "$lib/state/composer.js";
@@ -33,6 +35,7 @@ let text = $state("");
 let category = $state<DuaCategory | null>(null);
 let origin = $state<OriginChoice>("city");
 let busy = $state(false);
+let howOpen = $state(false);
 let outcome = $state<ComposerOutcome | null>(null);
 let receiptSaved = $state(false);
 let guidanceEl: HTMLParagraphElement | undefined = $state(undefined);
@@ -78,7 +81,7 @@ function launchComet(): void {
   globe?.pushArc({
     kind: "dua",
     from,
-    to: { lat: 18, lon: band.centerLon, label: "the last third of the night" },
+    to: { lat: 18, lon: band.centerLon, label: "the last third" },
   });
 }
 
@@ -90,108 +93,108 @@ function reset(): void {
 </script>
 
 <svelte:head>
-  <title>Private Dua Composer — Thuluth</title>
+  <title>Make dua — Thuluth</title>
 </svelte:head>
 
-<section class="composer" aria-label="Private Dua Composer">
+<section class="composer" aria-label="Make dua">
   {#if outcome?.kind === "crisis_intercept"}
     <CareSanctuary onReturn={reset} />
   {:else if outcome?.kind === "approved" || outcome?.kind === "flagged_review"}
     {#if outcome.kind === "approved"}
       <div class="comet-stage">
-        <CelestialGlobe bind:this={globe} userCity={city} autoSpin={false} nightMode />
+        <CelestialGlobe bind:this={globe} userCity={city} autoSpin={false} nightMode showControls={false} />
       </div>
     {/if}
     <ReceiptPanel
       variant={outcome.kind}
       receipt={outcome.receipt}
-      message={outcome.kind === "flagged_review" ? outcome.message : ""}
       saved={receiptSaved}
       onAnother={reset}
     />
   {/if}
 
   {#if showForm}
-    <SurfaceCard tone="card" reticle padding="lg" as="article">
-      <form class="form" onsubmit={handleSubmit} aria-busy={busy}>
-        <Badge tone="accent" mono>SCREEN 03 · PRIVATE DUA</Badge>
-        <h1 class="title">Send a dua into the night.</h1>
+    <form class="form" onsubmit={handleSubmit} aria-busy={busy}>
+      <h1 class="title">Make dua</h1>
 
-        <div class="group" role="group" aria-labelledby="cat-label">
-          <span id="cat-label" class="label">What is it about?</span>
-          <div class="chips">
-            {#each COMPOSER_CATEGORIES as key (key)}
-              <CategoryChip
-                label={CATEGORY_LABELS[key]}
-                selected={category === key}
-                onclick={() => {
-                  category = key;
-                }}
-              />
-            {/each}
-          </div>
-        </div>
+      <div class="group">
+        <textarea
+          id="dua-text"
+          class="dua-input"
+          rows="3"
+          maxlength={DUA_MAX_CHARS}
+          placeholder="Ya Allah…"
+          bind:value={text}
+          aria-label="Your dua"
+          aria-describedby="dua-counter dua-pledge"
+        ></textarea>
+        <span id="dua-counter" class="counter">{counterLabel(text.length)}</span>
+      </div>
 
-        <div class="group">
-          <label class="label" for="dua-text">Your dua</label>
-          <textarea
-            id="dua-text"
-            class="dua-input"
-            rows="5"
-            maxlength={DUA_MAX_CHARS}
-            placeholder="O Allah, ease the heart of someone tonight…"
-            bind:value={text}
-            aria-describedby="dua-counter dua-pledge"
-          ></textarea>
-          <span id="dua-counter" class="counter">{counterLabel(text.length)}</span>
-        </div>
+      <div class="chips" role="group" aria-label="What is it about?">
+        {#each COMPOSER_CATEGORIES as key (key)}
+          <CategoryChip
+            label={CATEGORY_LABELS[key]}
+            selected={category === key}
+            onclick={() => {
+              category = key;
+            }}
+          />
+        {/each}
+      </div>
 
-        <fieldset class="group origin">
-          <legend class="label">Where from?</legend>
-          <label class="radio">
-            <input type="radio" name="origin" value="city" bind:group={origin} />
-            {city.name}
-          </label>
-          <label class="radio">
-            <input type="radio" name="origin" value="earth" bind:group={origin} />
-            {UNKNOWN_ORIGIN_LABEL}
-          </label>
-        </fieldset>
+      <fieldset class="origin">
+        <legend class="sr-only">Show your city?</legend>
+        <label class="radio">
+          <input type="radio" name="origin" value="city" bind:group={origin} />
+          {city.name}
+        </label>
+        <label class="radio">
+          <input type="radio" name="origin" value="earth" bind:group={origin} />
+          Hide city
+        </label>
+      </fieldset>
 
-        <div aria-live="polite" class="feedback">
-          {#if outcome?.kind === "soft_rejected" && (outcome.reasonCode === "REGION_PAUSED" || outcome.reasonCode === "REGION_SLOW_MODE")}
-            <div
-              class="guidance"
-              role="status"
-              data-guardian-state={outcome.reasonCode === "REGION_PAUSED" ? "region_paused" : "region_slow_mode"}
-              tabindex="-1"
-              bind:this={guidanceEl}
-            >
-              <strong>
-                {outcome.reasonCode === "REGION_PAUSED"
-                  ? "Brief regional maintenance:"
-                  : "Calm slow-mode active:"}
-              </strong>
-              {outcome.guidance} Your draft is safe here — you can try sending again shortly.
-            </div>
-          {:else if outcome?.kind === "soft_rejected"}
-            <p class="guidance" data-guardian-state="soft_rejected" tabindex="-1" bind:this={guidanceEl}>
-              <strong>A gentle note:</strong>
-              {outcome.guidance} Your draft is still here — edit it and try again.
-            </p>
-          {:else if outcome?.kind === "error"}
-            <p class="guidance" tabindex="-1" bind:this={guidanceEl}>{outcome.message}</p>
-          {/if}
-        </div>
+      <div aria-live="polite" class="feedback">
+        {#if outcome?.kind === "soft_rejected"}
+          <p
+            class="guidance"
+            data-guardian-state={outcome.reasonCode === "REGION_PAUSED"
+              ? "region_paused"
+              : outcome.reasonCode === "REGION_SLOW_MODE"
+                ? "region_slow_mode"
+                : "soft_rejected"}
+            tabindex="-1"
+            bind:this={guidanceEl}
+          >
+            {rejectionMessage(outcome.reasonCode)}
+          </p>
+        {:else if outcome?.kind === "error"}
+          <p class="guidance" tabindex="-1" bind:this={guidanceEl}>{outcome.message}</p>
+        {/if}
+      </div>
 
-        <p id="dua-pledge" class="pledge">{PRIVACY_PLEDGE}</p>
-        <Button type="submit" fullWidth disabled={!submittable} loading={busy}>
-          Send dua
-        </Button>
-      </form>
-    </SurfaceCard>
+      <p id="dua-pledge" class="pledge">{PRIVACY_PLEDGE}</p>
+      <Button type="submit" fullWidth disabled={!submittable} loading={busy}>Send</Button>
+      <button
+        type="button"
+        class="how-btn"
+        onclick={() => {
+          howOpen = true;
+        }}
+      >
+        How this works
+      </button>
+    </form>
   {/if}
 </section>
+
+<HowItWorks
+  open={howOpen}
+  onClose={() => {
+    howOpen = false;
+  }}
+/>
 
 <style>
   .composer {
@@ -235,14 +238,6 @@ function reset(): void {
     border: 0;
   }
 
-  .label {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -277,7 +272,13 @@ function reset(): void {
   }
 
   .origin {
-    gap: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .radio {
@@ -317,9 +318,39 @@ function reset(): void {
 
   .pledge {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--fg-muted);
+    color: var(--fg-secondary);
+  }
+
+  .how-btn {
+    align-self: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .how-btn:hover {
+    text-decoration: underline;
+  }
+
+  .how-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 </style>

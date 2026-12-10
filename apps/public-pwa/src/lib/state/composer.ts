@@ -18,13 +18,30 @@ export const CATEGORY_LABELS: Readonly<Record<DuaCategory, string>> = {
   grief: "Grief",
   gratitude: "Gratitude",
   ummah: "Ummah",
-  quiet_struggle: "Quiet Struggle",
+  quiet_struggle: "Struggle",
 };
 
 export const COMPOSER_CATEGORIES: readonly DuaCategory[] = DUA_CATEGORIES;
 
-export const PRIVACY_PLEDGE = "No account · Auto-expires in 48h · Checked by AI Adab Guardian";
+export const PRIVACY_PLEDGE = "Anonymous. Others will read it and say Ameen.";
 export const UNKNOWN_ORIGIN_LABEL = "Somewhere on Earth";
+
+/** Fixed wording per rejection reason, so AI-written hints never reach the screen. */
+const REJECTION_COPY: Readonly<Record<string, string>> = {
+  TOO_SHORT: "Write a few more words.",
+  TOO_LONG: "Keep it under 180 characters.",
+  CONTAINS_LINK_OR_HANDLE: "Remove links and usernames.",
+  CONTAINS_PII: "Remove phone numbers, emails or bank details.",
+  COMMERCIAL_OR_SPAM: "This looks like an advert or spam. Please change the wording.",
+  PROFANITY_OR_ABUSE: "Remove swearing or insults.",
+  REGION_PAUSED: "Duas are paused right now. Try again later.",
+  REGION_SLOW_MODE: "Wait a moment, then send again.",
+};
+
+export function rejectionMessage(reasonCode: string): string {
+  const reason = REJECTION_COPY[reasonCode] ?? "This can't be posted. Please change the wording.";
+  return `${reason} Your dua is still here.`;
+}
 
 export type OriginChoice = "city" | "earth";
 
@@ -58,8 +75,7 @@ export function buildSubmitRequest(
   return { ...base, cityId: city.id, cityLabel: city.name, lat: city.lat, lon: city.lon };
 }
 
-const GENERIC_ERROR =
-  "We couldn't reach the night sky just now. Your words are still here — please try again.";
+const GENERIC_ERROR = "Couldn't send. Your dua is still here. Try again.";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -95,10 +111,7 @@ export async function submitDua(
   if (!parsed.success) {
     return {
       kind: "error",
-      message:
-        response.status === 429
-          ? "The night is busy — please wait a moment before sending another dua."
-          : GENERIC_ERROR,
+      message: response.status === 429 ? "Wait a moment, then send again." : GENERIC_ERROR,
     };
   }
   return mapResponse(parsed.data, request, now);

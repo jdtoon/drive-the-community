@@ -15,8 +15,8 @@ let { open, busy, previewSnippet, errorMessage, onClose, onConfirm }: Props = $p
 
 <ModalDialog
   {open}
-  title="Remove this dua permanently?"
-  description="It will be erased immediately from the active shard and this device."
+  title="Delete this dua?"
+  description="This can't be undone."
   onclose={onClose}
 >
   {#if previewSnippet}
@@ -28,9 +28,9 @@ let { open, busy, previewSnippet, errorMessage, onClose, onConfirm }: Props = $p
   {/if}
 
   {#snippet actions()}
-    <Button variant="ghost" onclick={onClose} disabled={busy}>Keep Dua</Button>
+    <Button variant="ghost" onclick={onClose} disabled={busy}>Cancel</Button>
     <Button variant="danger" onclick={onConfirm} disabled={busy}>
-      {busy ? "Deleting…" : "Delete Permanently"}
+      {busy ? "Deleting…" : "Delete"}
     </Button>
   {/snippet}
 </ModalDialog>

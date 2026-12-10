@@ -21,24 +21,20 @@ export const AMEEN_WHISPER_AR = "وَلَكَ بِمِثْلٍ";
 export interface FlagReasonOption {
   readonly value: FlagReason;
   readonly label: string;
-  readonly detail: string;
 }
 
 export const FLAG_REASON_OPTIONS: readonly FlagReasonOption[] = [
   {
     value: "personal_info",
-    label: "Personal contact info",
-    detail: "Phone number, email, address, or identifying detail.",
+    label: "Personal details",
   },
   {
     value: "spam",
-    label: "Spam or promotion",
-    detail: "Commercial ask, fundraising link, or repeated flooding.",
+    label: "Spam",
   },
   {
     value: "inappropriate",
-    label: "Disrespectful or off-topic",
-    detail: "Harsh language or content outside sincere dua.",
+    label: "Disrespectful or not a dua",
   },
 ];
 
@@ -99,24 +95,24 @@ export async function fetchWatchDeck(
   } catch {
     return {
       kind: "error",
-      message: "Could not reach the Night Watch right now. Check your connection and try again.",
+      message: "Couldn't load duas. Check your connection.",
     };
   }
   if (!response.ok) {
     return {
       kind: "error",
-      message: "The Night Watch is momentarily quiet. Please try again in a moment.",
+      message: "Couldn't load duas. Try again.",
     };
   }
   let json: unknown;
   try {
     json = await response.json();
   } catch {
-    return { kind: "error", message: "Received an unexpected response from the Night Watch." };
+    return { kind: "error", message: "Couldn't load duas. Try again." };
   }
   const parsed = listNightWatchFeedOutputSchema.safeParse(json);
   if (!parsed.success) {
-    return { kind: "error", message: "Could not read the Night Watch cards right now." };
+    return { kind: "error", message: "Couldn't load duas. Try again." };
   }
   return {
     kind: "ok",
@@ -133,7 +129,7 @@ export async function sendAmeen(
   watcher?: { readonly cityLabel: string; readonly lat: number; readonly lon: number },
 ): Promise<AmeenOutcome> {
   if (isPreviewDuaId(duaId)) {
-    return { kind: "error", message: "Preview sample duas never write to live shards." };
+    return { kind: "error", message: "This is a sample dua." };
   }
   let response: Response;
   try {
@@ -157,26 +153,26 @@ export async function sendAmeen(
       referrerPolicy: "no-referrer",
     });
   } catch {
-    return { kind: "error", message: "Could not send Ameen right now. Please try again." };
+    return { kind: "error", message: "Couldn't send Ameen. Try again." };
   }
   if (!response.ok) {
     return {
       kind: "error",
       message:
         response.status === 429
-          ? "Please pause a moment before sending another Ameen."
-          : "Could not record Ameen right now. Please try again.",
+          ? "Wait a moment, then try again."
+          : "Couldn't send Ameen. Try again.",
     };
   }
   let json: unknown;
   try {
     json = await response.json();
   } catch {
-    return { kind: "error", message: "Unexpected response while recording Ameen." };
+    return { kind: "error", message: "Couldn't send Ameen. Try again." };
   }
   const parsed = recordAmeenOutputSchema.safeParse(json);
   if (!parsed.success) {
-    return { kind: "error", message: "Could not confirm Ameen count." };
+    return { kind: "error", message: "Couldn't send Ameen. Try again." };
   }
   return {
     kind: "ok",
@@ -191,7 +187,7 @@ export async function sendFlag(
   reason: FlagReason,
 ): Promise<FlagOutcome> {
   if (isPreviewDuaId(duaId)) {
-    return { kind: "error", message: "Preview sample duas never write to live shards." };
+    return { kind: "error", message: "This is a sample dua." };
   }
   let response: Response;
   try {
@@ -203,20 +199,20 @@ export async function sendFlag(
       referrerPolicy: "no-referrer",
     });
   } catch {
-    return { kind: "error", message: "Could not submit your report right now. Please try again." };
+    return { kind: "error", message: "Couldn't send the report. Try again." };
   }
   if (!response.ok) {
-    return { kind: "error", message: "Could not submit your report right now." };
+    return { kind: "error", message: "Couldn't send the report. Try again." };
   }
   let json: unknown;
   try {
     json = await response.json();
   } catch {
-    return { kind: "error", message: "Unexpected response while submitting report." };
+    return { kind: "error", message: "Couldn't send the report. Try again." };
   }
   const parsed = flagDuaOutputSchema.safeParse(json);
   if (!parsed.success) {
-    return { kind: "error", message: "Could not confirm report submission." };
+    return { kind: "error", message: "Couldn't send the report. Try again." };
   }
   return { kind: "ok", autoHeld: parsed.data.autoHeld };
 }

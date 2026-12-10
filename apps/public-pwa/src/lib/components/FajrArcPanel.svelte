@@ -13,7 +13,7 @@ const ARC_LENGTH = Math.PI * 96;
 const dashOffset = $derived(ARC_LENGTH * (1 - Math.min(1, Math.max(0, arc.progress))));
 </script>
 
-<section class="fajr-panel" aria-label="Astrolabe Fajr progress">
+<section class="fajr-panel" aria-label="Time until Fajr">
   <div class="fajr-arc-wrap">
     <svg
       class="fajr-arc-svg"
@@ -57,21 +57,15 @@ const dashOffset = $derived(ARC_LENGTH * (1 - Math.min(1, Math.max(0, arc.progre
 
     <div class="fajr-readout">
       {#if arc.hasDawnArrived}
-        <p class="fajr-time">00:00</p>
-        <p class="fajr-meta">FAJR HAS ARRIVED · {arc.fajrTimeLabel}</p>
+        <p class="fajr-time">Fajr</p>
+        <p class="fajr-meta">{arc.fajrTimeLabel}</p>
       {:else}
         <p class="fajr-time">{arc.remainingLabel}</p>
-        <p class="fajr-meta">UNTIL FAJR · {arc.fajrTimeLabel}</p>
+        <p class="fajr-meta">until Fajr, {arc.fajrTimeLabel}</p>
       {/if}
-      <p class="fajr-city">{cityName} · {arc.windowLabel}</p>
+      <p class="fajr-city">{cityName}</p>
     </div>
   </div>
-
-  {#if arc.hasDawnArrived}
-    <p class="dawn-whisper" role="status">
-      Fajr has arrived — may your night prayer and quiet duas be accepted.
-    </p>
-  {/if}
 </section>
 
 <style>
@@ -80,10 +74,6 @@ const dashOffset = $derived(ARC_LENGTH * (1 - Math.min(1, Math.max(0, arc.progre
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 14px 12px 10px;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
   }
 
   .fajr-arc-wrap {
@@ -126,24 +116,14 @@ const dashOffset = $derived(ARC_LENGTH * (1 - Math.min(1, Math.max(0, arc.progre
 
   .fajr-meta {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
+    font-size: 0.8125rem;
     color: var(--accent);
   }
 
   .fajr-city {
     margin: 4px 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     color: var(--fg-muted);
-  }
-
-  .dawn-whisper {
-    margin: 4px 0 0;
-    text-align: center;
-    font-size: 0.84rem;
-    color: var(--qiyam);
   }
 
   @media (prefers-reduced-motion: reduce) {

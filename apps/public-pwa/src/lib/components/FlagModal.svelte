@@ -22,12 +22,12 @@ function handleSubmit(): void {
 
 <ModalDialog
   {open}
-  title="Flag this dua discreetly"
-  description="Your report is anonymous and moves this card out of your watch for guardian review."
+  title="Report this dua"
+  description="Your report is anonymous. A moderator will check it."
   onclose={onClose}
 >
   <fieldset class="reason-group">
-    <legend class="sr-only">Choose a reason for flagging</legend>
+    <legend class="sr-only">Reason</legend>
     {#each FLAG_REASON_OPTIONS as option (option.value)}
       <label class="reason-option" class:selected={selectedReason === option.value}>
         <input
@@ -41,7 +41,6 @@ function handleSubmit(): void {
         />
         <span class="reason-text">
           <span class="reason-label">{option.label}</span>
-          <span class="reason-detail">{option.detail}</span>
         </span>
       </label>
     {/each}
@@ -54,7 +53,7 @@ function handleSubmit(): void {
   {#snippet actions()}
     <Button variant="ghost" onclick={onClose} disabled={busy}>Cancel</Button>
     <Button variant="primary" onclick={handleSubmit} disabled={busy}>
-      {busy ? "Sending report…" : "Submit Discreet Report"}
+      {busy ? "Sending…" : "Report"}
     </Button>
   {/snippet}
 </ModalDialog>
@@ -114,12 +113,6 @@ function handleSubmit(): void {
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--fg-primary);
-  }
-
-  .reason-detail {
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: var(--fg-muted);
   }
 
   .error-copy {

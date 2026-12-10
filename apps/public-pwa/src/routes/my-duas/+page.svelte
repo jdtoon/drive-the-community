@@ -1,9 +1,8 @@
 <script lang="ts">
 import type { MyDuaReceiptSummary } from "@final-third/rpc-types";
-import { Badge, Button, SurfaceCard } from "@final-third/ui";
+import { Button, SurfaceCard } from "@final-third/ui";
 import { onMount } from "svelte";
 import DeleteReceiptModal from "$lib/components/DeleteReceiptModal.svelte";
-import { CATEGORY_LABELS } from "$lib/state/composer.js";
 import {
   deleteMyDua,
   formatRemainingTime,
@@ -15,7 +14,6 @@ import {
   buildReceiptLink,
   getDeviceStorage,
   loadReceipts,
-  maskReceiptToken,
   parseImportFragment,
   removeReceipt,
   type StoredReceipt,
@@ -65,8 +63,6 @@ async function refreshLiveCounts(currentReceipts: readonly StoredReceipt[]): Pro
 onMount(() => {
   offline = typeof navigator !== "undefined" ? !navigator.onLine : false;
   if (shellStatus) {
-    shellStatus.modeBadge = "MY RECEIPTS";
-    shellStatus.modeTone = "neutral";
     shellStatus.offline = offline;
   }
 
@@ -76,9 +72,9 @@ onMount(() => {
     const imported = parseImportFragment(fragment);
     if (imported !== null) {
       saveReceipt(storage, imported, new Date());
-      liveAnnouncement = "Private receipt imported to this device.";
+      liveAnnouncement = "Dua imported.";
     } else {
-      importError = "That receipt link could not be read. Check that the full link was copied.";
+      importError = "That link doesn't work. Copy the full link.";
     }
     window.history.replaceState(null, "", window.location.pathname);
   }
@@ -106,14 +102,14 @@ async function handleImportSubmit(event: SubmitEvent): Promise<void> {
   importError = "";
   const parsed = parseImportInput(importInput);
   if (parsed === null) {
-    importError = "Paste a full private receipt link (#import=…) to import it.";
+    importError = "Paste the full link.";
     return;
   }
   const storage = getDeviceStorage();
   saveReceipt(storage, parsed, new Date());
   receipts = [...loadReceipts(storage)];
   importInput = "";
-  liveAnnouncement = "Private receipt imported to this device.";
+  liveAnnouncement = "Dua imported.";
   await refreshLiveCounts(receipts);
 }
 
@@ -121,9 +117,9 @@ async function handleCopyLink(receipt: StoredReceipt): Promise<void> {
   const link = buildReceiptLink(window.location.origin, receipt);
   try {
     await navigator.clipboard.writeText(link);
-    liveAnnouncement = "Private receipt link copied. Keep it somewhere only you can see.";
+    liveAnnouncement = "Copied. Keep this link to yourself.";
   } catch {
-    liveAnnouncement = "Could not copy automatically. Your receipt remains saved on this device.";
+    liveAnnouncement = "Couldn't copy the link.";
   }
 }
 
@@ -148,80 +144,26 @@ async function handleConfirmDelete(): Promise<void> {
   delete nextLive[target.duaId];
   liveByDuaId = nextLive;
   deleteTarget = null;
-  liveAnnouncement = "Dua permanently deleted from the night watch and this device.";
-}
-
-function categoryLabel(category: string): string {
-  return CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS] ?? category;
+  liveAnnouncement = "Dua deleted.";
 }
 </script>
 
 <svelte:head>
-  <title>My Private Receipts — Thuluth</title>
+  <title>My Duas — Thuluth</title>
 </svelte:head>
 
-<section class="receipts-page" aria-label="My Private Duas and Receipts">
-  <header class="page-head">
-    <div class="head-meta">
-      <Badge tone="neutral" mono>ON-DEVICE ONLY</Badge>
-      {#if offline}
-        <Badge tone="guidance" mono>OFFLINE</Badge>
-      {/if}
-    </div>
-    <h1 class="page-title">My Private Duas</h1>
-    <p class="page-copy">
-      Stored locally (SHA-256 hashed on server). Hard-delete anytime.
-    </p>
-  </header>
+<section class="receipts-page" aria-label="My Duas">
+  <h1 class="page-title">My Duas</h1>
 
-  <SurfaceCard tone="elevated" padding="md" as="section">
-    <form class="import-form" onsubmit={handleImportSubmit}>
-      <label class="import-label" for="import-receipt-input">
-        Import private receipt link (<code>#import=…</code>)
-      </label>
-      <div class="import-row">
-        <input
-          id="import-receipt-input"
-          class="import-input"
-          type="text"
-          bind:value={importInput}
-          placeholder="Paste /my-duas#import=… link"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <Button type="submit" variant="secondary">Import Receipt</Button>
-      </div>
-      {#if importError}
-        <p class="inline-error" role="alert">{importError}</p>
-      {/if}
-    </form>
-  </SurfaceCard>
-
-  {#if offline}
-    <p class="status-note" role="status">
-      Offline · Local receipts are still readable. Live Ameen counts refresh on reconnect.
-    </p>
-  {:else if lookupError}
+  {#if lookupError && !offline}
     <p class="status-note" role="status">{lookupError}</p>
   {/if}
 
-  {#if loading && receipts.length > 0}
-    <SurfaceCard tone="card" padding="md" as="div">
-      <p class="loading-copy" aria-busy="true">Refreshing live Ameen counts…</p>
-    </SurfaceCard>
-  {/if}
-
   {#if receipts.length === 0}
-    <SurfaceCard tone="card" reticle padding="lg" as="article">
-      <div class="empty-card">
-        <h2 class="empty-title">No active private receipts on this device yet.</h2>
-        <p class="empty-copy">
-          When you send an anonymous dua, its private receipt is saved only on this device so you
-          can watch Ameens arrive or delete it anytime.
-        </p>
-        <a class="primary-link" href="/compose">Send a Private Dua</a>
-      </div>
-    </SurfaceCard>
+    <div class="empty-card">
+      <p class="empty-copy">No duas yet.</p>
+      <a class="primary-link" href="/compose">Make dua</a>
+    </div>
   {:else}
     <ul class="receipt-list">
       {#each receipts as receipt (receipt.duaId)}
@@ -229,57 +171,39 @@ function categoryLabel(category: string): string {
         {@const expiry = formatRemainingTime(live?.expiresAt ?? receipt.expiresAt, now)}
         {@const isExpired = expiry.expired || live?.status === "expired" || live?.status === "removed"}
         <li class="receipt-item" data-dua-id={receipt.duaId}>
-          <SurfaceCard tone="card" reticle padding="md" as="article">
+          <SurfaceCard tone="card" padding="md" as="article">
             <div class="receipt-card">
-              <div class="receipt-top">
-                <div class="receipt-badges">
-                  <Badge tone="neutral" mono>{categoryLabel(receipt.category)}</Badge>
-                  {#if isExpired}
-                    <Badge tone="guidance" mono>EXPIRED</Badge>
-                  {:else if live?.status === "flagged_review"}
-                    <Badge tone="guidance" mono>BRIEF REVIEW</Badge>
-                  {:else}
-                    <Badge tone="qiyam" mono>{expiry.label}</Badge>
-                  {/if}
-                </div>
-                <span class="receipt-token">{maskReceiptToken(receipt.receiptToken)}</span>
-              </div>
+              <p class="receipt-text">{live?.text ?? receipt.previewSnippet}</p>
 
-              <p class="receipt-text">“{live?.text ?? receipt.previewSnippet}”</p>
-
-              <div class="receipt-stats">
-                <span class="stat-pill">
-                  <strong>{live?.ameenCount ?? 0}</strong>
-                  {(live?.ameenCount ?? 0) === 1 ? "Ameen" : "Ameens"}
-                </span>
-                <span class="stat-pill">
-                  <strong>{live?.citiesReached ?? 0}</strong>
-                  {(live?.citiesReached ?? 0) === 1 ? "city reached" : "cities reached"}
-                </span>
-                {#if live?.cityLabel}
-                  <span class="stat-city">{live.cityLabel}</span>
+              <p class="receipt-stats" aria-busy={loading}>
+                {live?.ameenCount ?? 0}
+                {(live?.ameenCount ?? 0) === 1 ? "Ameen" : "Ameens"} ·
+                {#if isExpired}
+                  Ended
+                {:else if live?.status === "flagged_review"}
+                  Being checked
+                {:else}
+                  {expiry.label}
                 {/if}
-              </div>
+              </p>
 
               <div class="receipt-actions">
-                <Button variant="secondary" onclick={() => handleCopyLink(receipt)}>
-                  Copy Receipt Link
-                </Button>
                 <a
                   class="share-card-link"
                   href={`/share?ameens=${live?.ameenCount ?? 0}&city=${encodeURIComponent(live?.cityLabel ?? "Somewhere on Earth")}`}
                 >
-                  Share Card
+                  Share
                 </a>
+                <Button variant="ghost" onclick={() => handleCopyLink(receipt)}>Copy link</Button>
                 <Button
-                  variant="danger"
+                  variant="ghost"
                   disabled={offline}
                   onclick={() => {
                     deleteError = "";
                     deleteTarget = receipt;
                   }}
                 >
-                  Delete Now
+                  Delete
                 </Button>
               </div>
             </div>
@@ -288,6 +212,28 @@ function categoryLabel(category: string): string {
       {/each}
     </ul>
   {/if}
+
+  <details class="import" open={importError !== ""}>
+    <summary>Import</summary>
+    <form class="import-form" onsubmit={handleImportSubmit}>
+      <div class="import-row">
+        <input
+          id="import-receipt-input"
+          class="import-input"
+          type="text"
+          bind:value={importInput}
+          placeholder="Paste link"
+          aria-label="Dua link from another device"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <Button type="submit" variant="secondary">Import</Button>
+      </div>
+      {#if importError}
+        <p class="inline-error" role="alert">{importError}</p>
+      {/if}
+    </form>
+  </details>
 
   <p class="live-region" aria-live="polite">{liveAnnouncement}</p>
 </section>
@@ -313,19 +259,6 @@ function categoryLabel(category: string): string {
     gap: 14px;
   }
 
-  .page-head {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .head-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
   .page-title {
     margin: 0;
     font-family: var(--font-display);
@@ -335,21 +268,26 @@ function categoryLabel(category: string): string {
     color: var(--fg-primary);
   }
 
-  .page-copy {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--fg-secondary);
+  .import summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: var(--radius-button);
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .import summary:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .import-form {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .import-label {
-    font-size: 0.82rem;
-    color: var(--fg-secondary);
   }
 
   .import-row {
@@ -367,8 +305,7 @@ function categoryLabel(category: string): string {
     border: 1px solid var(--border-interactive);
     background-color: var(--bg-canvas);
     color: var(--fg-primary);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
   }
 
   .import-input:focus-visible {
@@ -382,8 +319,7 @@ function categoryLabel(category: string): string {
     color: var(--crisis);
   }
 
-  .status-note,
-  .loading-copy {
+  .status-note {
     margin: 0;
     font-size: 0.84rem;
     color: var(--fg-muted);
@@ -394,14 +330,6 @@ function categoryLabel(category: string): string {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-
-  .empty-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.42rem;
-    font-weight: 400;
-    color: var(--fg-primary);
   }
 
   .empty-copy {
@@ -441,27 +369,6 @@ function categoryLabel(category: string): string {
     gap: 12px;
   }
 
-  .receipt-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .receipt-badges {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .receipt-token {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--fg-muted);
-  }
-
   .receipt-text {
     margin: 0;
     font-family: var(--font-display);
@@ -472,31 +379,16 @@ function categoryLabel(category: string): string {
   }
 
   .receipt-stats {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    margin: 0;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     color: var(--fg-secondary);
-  }
-
-  .stat-pill strong {
-    color: var(--qiyam);
-    font-weight: 600;
-  }
-
-  .stat-city {
-    color: var(--fg-muted);
   }
 
   .receipt-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-subtle);
   }
 
   .share-card-link {

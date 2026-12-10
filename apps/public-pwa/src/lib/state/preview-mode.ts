@@ -5,8 +5,6 @@ type SyntheticBeacon = GlobePresenceSnapshot["beacons"][number];
 
 export const PREVIEW_DUA_ID_PREFIX = "preview-";
 
-export const PREVIEW_BANNER_LABEL = "Preview Mode · Simulated 3 AM Watch";
-
 export type WatchCardItem = Omit<NightWatchCard, "duaId"> & {
   readonly duaId: string;
 };
@@ -48,7 +46,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "Istanbul",
     shard: "emea",
     category: "healing",
-    text: "O Allah, grant my mother gentle strength tonight and ease every quiet ache before Fajr.",
+    text: "O Allah, give my mother strength and ease her pain.",
     ameenCount: 14,
     minutesAgo: 9,
     lat: 41.0082,
@@ -59,7 +57,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "Jakarta",
     shard: "apac",
     category: "family",
-    text: "Ya Rabb, place sakinah and patience in our home, and guide our children toward what pleases You.",
+    text: "Ya Rabb, put sabr in our home and guide our children.",
     ameenCount: 19,
     minutesAgo: 16,
     lat: -6.2088,
@@ -70,7 +68,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "Johannesburg",
     shard: "emea",
     category: "ummah",
-    text: "O Most Merciful, bring peace, dignity, and relief to every struggling community across the earth tonight.",
+    text: "Ya Allah, bring relief to the Ummah everywhere.",
     ameenCount: 11,
     minutesAgo: 23,
     lat: -26.2041,
@@ -81,7 +79,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "Toronto",
     shard: "americas",
     category: "guidance",
-    text: "Ya Allah, steady my heart in this quiet hour and make my decisions clear, sincere, and upright.",
+    text: "Ya Allah, guide me to the right decision.",
     ameenCount: 8,
     minutesAgo: 31,
     lat: 43.6532,
@@ -92,7 +90,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "Kuala Lumpur",
     shard: "apac",
     category: "gratitude",
-    text: "Alhamdulillah for another night of breath and quiet remembrance; accept our small efforts.",
+    text: "Alhamdulillah for everything. Ya Allah, accept our prayers.",
     ameenCount: 22,
     minutesAgo: 42,
     lat: 3.139,
@@ -103,7 +101,7 @@ const PREVIEW_SAMPLE_SEEDS: readonly PreviewSampleSeed[] = [
     cityLabel: "London",
     shard: "emea",
     category: "grief",
-    text: "O Most Merciful, illuminate the grave of our loved one with light and comfort those who miss them.",
+    text: "Ya Allah, forgive my father and fill his grave with light.",
     ameenCount: 17,
     minutesAgo: 54,
     lat: 51.5072,

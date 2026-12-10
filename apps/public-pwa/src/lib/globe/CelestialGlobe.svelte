@@ -12,6 +12,7 @@ export interface CelestialGlobeProps {
   reducedMotion?: boolean;
   initialCenter?: CenterPoint;
   arcs?: readonly GlobeArcEvent[];
+  showControls?: boolean;
   onSelectBeacon?: (beacon: GlobeBeacon | null) => void;
   onViewChange?: (center: CenterPoint) => void;
   class?: string;
@@ -38,7 +39,10 @@ import {
 import { computeActiveFinalThirdBand, guessCityFromTimezone } from "@final-third/solar-math";
 import { onMount, untrack } from "svelte";
 
-const MAKKAH_COORDS: CenterPoint = { lon: 39.8262, lat: 21.4225 };
+const HOLY_CITIES: readonly (CenterPoint & { readonly name: string })[] = [
+  { name: "Makkah", lon: 39.8262, lat: 21.4225 },
+  { name: "Madinah", lon: 39.5692, lat: 24.5247 },
+];
 const MAX_TRANSIENT_ARCS = 24;
 const SPIN_DEG_PER_SEC = 4.8;
 
@@ -52,6 +56,7 @@ let {
   reducedMotion = false,
   initialCenter,
   arcs = [],
+  showControls = true,
   onSelectBeacon,
   onViewChange,
   class: className = "",
@@ -108,7 +113,7 @@ const tooltipPosition = $derived.by(() => {
 });
 
 const canvasAriaLabel = $derived(
-  `3D Celestial Globe centered at ${Math.round(center.lat)} degrees latitude, ${Math.round(center.lon)} degrees longitude. ${activeCitiesCount} active cities in night watch. Use arrow keys to rotate, Home to jump to the last third of the night, Escape to clear selection.`,
+  `Globe. ${activeCitiesCount} cities awake. Use arrow keys to rotate, Home for the last third of the night, Escape to clear.`,
 );
 
 let canvasEl: HTMLCanvasElement | null = $state(null);
@@ -255,8 +260,8 @@ export function pushArc(arcEvent: GlobeArcEvent): void {
 
   liveAnnouncement =
     arcEvent.kind === "ameen"
-      ? `Ameen ripple arc returning${arcEvent.to.label ? ` to ${arcEvent.to.label}` : " across the night watch"}`
-      : `Dua comet arc rising${arcEvent.to.label ? ` toward ${arcEvent.to.label}` : " across the globe"}`;
+      ? `Ameen${arcEvent.to.label ? ` for ${arcEvent.to.label}` : ""}`
+      : `Dua${arcEvent.from.label ? ` from ${arcEvent.from.label}` : ""}`;
 
   if (effectiveReducedMotion) drawFrame(0);
   else ensureLoop();
@@ -264,19 +269,17 @@ export function pushArc(arcEvent: GlobeArcEvent): void {
 
 function jumpToBand(): void {
   flyTo(band.centerLon, 18);
-  liveAnnouncement = `Centered on the last third of the night at ${Math.round(band.centerLon)} degrees longitude`;
+  liveAnnouncement = "Centered on the last third of the night";
 }
 
 function centerOnUserCity(): void {
   const tz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
-  const target = userCity ?? guessCityFromTimezone(tz);
-  flyTo(target.lon, target.lat);
-  liveAnnouncement = `Centered on ${target.name}`;
+  centerOn(userCity ?? guessCityFromTimezone(tz));
 }
 
-function centerOnMakkah(): void {
-  flyTo(MAKKAH_COORDS.lon, MAKKAH_COORDS.lat);
-  liveAnnouncement = "Centered on Makkah";
+function centerOn(target: CenterPoint & { readonly name: string }): void {
+  flyTo(target.lon, target.lat);
+  liveAnnouncement = `Centered on ${target.name}`;
 }
 
 function selectBeaconById(id: string | null): void {
@@ -497,7 +500,7 @@ onMount(() => {
       class="globe-canvas"
       tabindex="0"
       role="application"
-      aria-roledescription="interactive 3D celestial globe"
+      aria-roledescription="globe"
       aria-label={canvasAriaLabel}
       onpointerdown={handlePointerDown}
       onpointermove={handlePointerMove}
@@ -521,25 +524,23 @@ onMount(() => {
     {/if}
   </div>
 
-  <div class="globe-presets" role="group" aria-label="Globe camera presets">
-    <button type="button" class="globe-preset-btn" onclick={jumpToBand}>
-      Last third of the night
-    </button>
-    <button type="button" class="globe-preset-btn" onclick={centerOnUserCity}>
-      Center My City
-    </button>
-    <button type="button" class="globe-preset-btn" onclick={centerOnMakkah}>Center Makkah</button>
-  </div>
+  {#if showControls}
+    <div class="globe-presets" role="group" aria-label="Center the globe">
+      <button type="button" class="globe-preset-btn" onclick={centerOnUserCity}>My city</button>
+      {#each HOLY_CITIES as place (place.name)}
+        <button type="button" class="globe-preset-btn" onclick={() => centerOn(place)}>
+          {place.name}
+        </button>
+      {/each}
+    </div>
+  {/if}
 
-  <p class="globe-sr-summary" aria-live="polite">
-    Last third of the night centered near {Math.round(band.centerLon)}° longitude · {activeCitiesCount}
-    active cities {#if liveAnnouncement}· {liveAnnouncement}{/if}
-  </p>
+  <p class="globe-sr-summary" aria-live="polite">{liveAnnouncement}</p>
 </div>
 
 <style>
   .globe-shell { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; }
-  .globe-stage { position: relative; width: 100%; height: 220px; border-radius: var(--radius-card); background-color: var(--bg-canvas); border: 1px solid var(--border-subtle); overflow: hidden; }
+  .globe-stage { position: relative; width: 100%; height: 184px; overflow: hidden; }
   @media (min-width: 361px) { .globe-stage { height: 260px; } }
   @media (min-width: 960px) { .globe-stage { height: auto; min-height: 360px; max-height: 520px; aspect-ratio: 1 / 1; } }
   .globe-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -550,12 +551,12 @@ onMount(() => {
   .globe-tooltip__count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.68rem; color: var(--accent); }
   .globe-presets { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
   .globe-preset-btn {
-    flex: 1 1 auto; min-height: 44px; min-width: 44px; padding: 10px 12px; border-radius: var(--radius-button);
-    border: 1px solid var(--border-interactive); background-color: var(--bg-subtle); color: var(--fg-primary);
+    flex: 1 1 0; min-height: 44px; min-width: 44px; padding: 10px 6px; border-radius: var(--radius-button);
+    border: 0; background-color: transparent; color: var(--fg-secondary);
     font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; line-height: 1.2; cursor: pointer;
     transition: background-color var(--motion-duration-fast) var(--motion-ease), border-color var(--motion-duration-fast) var(--motion-ease);
   }
-  .globe-preset-btn:hover { background-color: var(--bg-card); border-color: var(--accent); }
+  .globe-preset-btn:hover { color: var(--accent); }
   .globe-preset-btn:focus-visible { outline: 2px solid var(--border-interactive); outline-offset: 2px; }
-  .globe-sr-summary { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.7rem; line-height: 1.4; color: var(--fg-muted); }
+  .globe-sr-summary { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 </style>

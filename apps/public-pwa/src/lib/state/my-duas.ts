@@ -26,7 +26,7 @@ export function formatRemainingTime(
   now: Date,
 ): { readonly label: string; readonly expired: boolean } {
   const expiresMs = Date.parse(expiresAtIso);
-  if (Number.isNaN(expiresMs)) return { label: "48h window", expired: false };
+  if (Number.isNaN(expiresMs)) return { label: "Up to 48h left", expired: false };
   const diffMs = expiresMs - now.getTime();
   if (diffMs <= 0) return { label: "Expired", expired: true };
   const totalMinutes = Math.ceil(diffMs / 60_000);
@@ -75,14 +75,14 @@ export async function lookupMyDuas(
   } catch {
     return {
       kind: "error",
-      message: "Offline or unreachable — live Ameen counts will refresh when reconnected.",
+      message: "Couldn't update Ameen counts. Check your connection.",
     };
   }
 
   if (!response.ok) {
     return {
       kind: "error",
-      message: "Could not refresh live Ameen counts right now. Your local receipts are still safe.",
+      message: "Couldn't update Ameen counts.",
     };
   }
 
@@ -90,12 +90,12 @@ export async function lookupMyDuas(
   try {
     json = await response.json();
   } catch {
-    return { kind: "error", message: "Unexpected response while refreshing receipts." };
+    return { kind: "error", message: "Couldn't update Ameen counts." };
   }
 
   const parsed = getMyDuasOutputSchema.safeParse(json);
   if (!parsed.success) {
-    return { kind: "error", message: "Could not read live receipt counts." };
+    return { kind: "error", message: "Couldn't update Ameen counts." };
   }
   return { kind: "ok", items: parsed.data.items };
 }
@@ -118,14 +118,14 @@ export async function deleteMyDua(
   } catch {
     return {
       kind: "error",
-      message: "Could not reach the server to delete this dua. Please try again when online.",
+      message: "Couldn't delete. Check your connection.",
     };
   }
 
   if (!response.ok && response.status !== 404) {
     return {
       kind: "error",
-      message: "Could not delete this dua right now. Please try again.",
+      message: "Couldn't delete. Try again.",
     };
   }
 

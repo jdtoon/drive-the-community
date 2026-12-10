@@ -43,17 +43,6 @@ const HERO_ARCS: readonly GlobeArcEvent[] = [
   { kind: "dua", from: NEW_YORK, to: CAIRO, persistent: true },
 ];
 
-export function formatLiveBandLabel(now: Date): string {
-  const lon = computeActiveFinalThirdBand(now).centerLon;
-  const distance = (city: GlobeBeacon): number =>
-    Math.abs(((((city.lon - lon + 180) % 360) + 360) % 360) - 180);
-  const nearest = HERO_BEACONS.reduce((best, city) =>
-    distance(city) < distance(best) ? city : best,
-  );
-  const degrees = Math.round(Math.abs(lon));
-  return `The last third of the night is near ${nearest.label} (${degrees}°${lon >= 0 ? "E" : "W"})`;
-}
-
 export function mountHeroGlobe(canvas: HTMLCanvasElement): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};

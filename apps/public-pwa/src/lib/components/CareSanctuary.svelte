@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Badge, SurfaceCard } from "@final-third/ui";
+import { SurfaceCard } from "@final-third/ui";
 import { onMount } from "svelte";
 
 interface Props {
@@ -16,24 +16,21 @@ onMount(() => {
 
 <SurfaceCard tone="card" reticle padding="lg" as="section" class="care">
   <div class="care-body" data-guardian-state="crisis_intercept">
-    <Badge tone="crisis" mono>PRIVATE CARE SANCTUARY</Badge>
-    <h2 class="care-title" tabindex="-1" bind:this={heading}>You are not alone tonight.</h2>
+    <h2 class="care-title" tabindex="-1" bind:this={heading}>You are not alone.</h2>
     <p class="care-copy">
-      What you wrote stays between you and Allah — it was not published, not saved and not shared.
-      If you are in pain or thinking about harming yourself, please reach out to someone who can
-      listen right now.
+      Your dua was not posted or saved. If you might hurt yourself, please talk to someone now.
     </p>
     <ul class="helplines">
       <li><a href="tel:0800567567">SADAG (South Africa) · 0800 567 567</a></li>
       <li><a href="tel:988">988 Suicide &amp; Crisis Lifeline (US) · 988</a></li>
       <li>
         <a href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">
-          findahelpline.com · Helplines in every country
+          findahelpline.com · Other countries
         </a>
       </li>
     </ul>
-    <a class="care-link" href="/qiyam">Quiet Comfort Verses</a>
-    <button type="button" class="care-return" onclick={onReturn}>Return to a blank page</button>
+    <a class="care-link" href="/qiyam">Read Quran</a>
+    <button type="button" class="care-return" onclick={onReturn}>Back</button>
   </div>
 </SurfaceCard>
 
