@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "product": "Thuluth",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cloudflare": {
     "accountName": "Drivethecommunity@junaidd.com's Account",
     "accountId": "5732073e8e2929e69b8ee7b47b5734fb",

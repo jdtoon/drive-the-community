@@ -6,10 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-10
+
+### Summary
+Final frozen BuildGood 2026 submission release of **Thuluth** (*ثلث — The last third of the night*) on Cloudflare Account `5732073e8e2929e69b8ee7b47b5734fb`.
+
 ### Changed
-- **Copy and design:** simplified the launch site and public app to plain wording and one short line per screen.
-- **Name:** the product is now called **Thuluth**, with "The last third of the night" as its motto. Worker URLs and package names are unchanged.
-- **Globe:** replaced the hard-edged north-south band with a real night shadow and a soft pre-dawn glow over the last third of the night. The app and launch site now share one globe (`packages/globe`), so the launch site gains continents and correct timing.
+- **Name & Branding (`P6`):** Renamed the visible product to **Thuluth** (*ثلث*) with motto *"The last third of the night"*. Worker URLs and `@final-third/*` workspace packages remain stable.
+- **3D Night-Shadow Globe (`P6`):** Replaced the hard-edged north–south twilight band with a physically grounded night shadow and soft pre-dawn glow over the last third of the night, shared across `apps/public-pwa` and `apps/launch-site` via `@final-third/globe` (`packages/globe`).
+- **Editorial Copy & UI Declutter (`D4`):** Simplified the launch site and all 7 Public PWA screens to calm, plain wording with zero walls of text or corporate jargon while preserving WCAG AA contrast and safety-critical clarity.
+- **Demo Video Voiceover (`V5`):** Produced Product Owner-approved `3m 29s` (`209.13s` <= `4:00`) `1920×1080` documentary demo video (Option 2: `en-US-ChristopherNeural` + `ar-AE-HamdanNeural` native Arabic pronunciation) recorded against live post-`P6`/`D4` Production.
 
 ## [1.0.0] - 2026-12-10
 
