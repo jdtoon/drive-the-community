@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+### Summary
+First production release of **The Final Third** (*Thuluth · ثلث*) for BuildGood 2026 (Ramadan Global Buildathon · Social Good Track), frozen ahead of the Monday 14 December 2026 06:59 SAST deadline on Cloudflare Account `5732073e8e2929e69b8ee7b47b5734fb`.
+
+### Released Capabilities
+- **100% Accountless Public PWA (`apps/public-pwa`):** Interactive 60fps 3D orthographic Celestial World Globe with deterministic starfield, 3D spherical limb shading, real-time curved Last-Third golden twilight meridian band (`@final-third/solar-math`), pulsing coarse-city beacons, elevated Dua/Ameen comet arcs, Daytime & 3 AM Adaptive Horizon Sheets, RFC 5545 `.ics` export, Private Dua Composer with all 4 AI Adab Guardian states, Night Watch single-card Ameen Deck, My Private Duas Drawer (SHA-256 on-device receipt tokens + hard-delete), Quiet Qiyam Companion (live Quran Foundation API verses/audio + Prophetic night duas + optional LaunchGood closing card), Zero-PII 9:16 Share Card, installable offline PWA shell, and isolated Judge Preview Mode (`?preview=3am`).
+- **Launch Site (`apps/launch-site`):** Live 3D celestial globe hero preview, real-time Final Third meridian banner, OG/Twitter preview metadata, and direct Production links.
+- **AI Adab & Safety Guardian + Private Ops PWA (`services/guardian-service`, `apps/ops-pwa`, `services/ops-gateway`):** Two-layer moderation (`@final-third/adab-rules` deterministic PII/links/spam/crisis pre-filter + Cloudflare Workers AI JSON classifier), zero plaintext retention on soft-rejected or crisis-intercepted submissions, append-only D1 audit trail, Cloudflare Access JWT (`aud` + `iss` + JWKS) enforcement, strict `Cache-Control: no-store`, per-region slow-mode/pause emergency controls, and read-only Judge Audit Showcase (`/showcase`).
+- **Horizontally Sharded 100% Cloudflare Runtime (`services/dua-service`, `services/night-hub-service`, `services/content-service`, `services/public-gateway`):** Three regional D1 shards (`emea`, `apac`, `americas`) plus `directory-audit-db`, three regional SQLite Durable Objects (`hub-emea`, `hub-apac`, `hub-americas`) with WebSocket Hibernation, R2 content caching with offline fallbacks, typed `WorkerEntrypoint` service-binding RPC, and verified Worker rollback & D1 Time Travel recovery drills.
+
 ## [1.0.0-rc.1] - 2026-12-10
 
 ### Added

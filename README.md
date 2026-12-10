@@ -1,7 +1,7 @@
 # The Final Third (*Thuluth · ثلث*)
 
 > **BuildGood — Ramadan Global Buildathon (7–13 Dec 2026) · Social Good Track**  
-> **Version:** `v0.1.0` · **Submission Freeze Deadline:** Monday 14 Dec 2026, 06:59 Johannesburg time (Sunday 13 Dec, 11:59 PM EST)
+> **Version:** `v1.0.0` · **Submission Freeze Deadline:** Monday 14 Dec 2026, 06:59 Johannesburg time (Sunday 13 Dec, 11:59 PM EST)
 
 **The Final Third** is a private, 100% accountless global Night Watch for the Last Third of the Night (*Thuluth al-Layl*). Watch the real-time Final Third sweep westward across a custom interactive 3D world globe, send an anonymous dua straight into the part of the world praying right now, receive live *Ameen* light arcs across continents, and protect your own quiet Qiyam without social-media noise.
 
