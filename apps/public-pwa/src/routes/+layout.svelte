@@ -2,7 +2,7 @@
 import "@final-third/design-tokens/fonts.css";
 import "@final-third/design-tokens/tokens.css";
 import { page } from "$app/state";
-import type { Snippet } from "svelte";
+import { onMount, type Snippet } from "svelte";
 import PublicShell from "$lib/components/PublicShell.svelte";
 import {
   createDefaultShellStatus,
@@ -15,8 +15,23 @@ let { children }: { children: Snippet } = $props();
 let shellStatus = $state(createDefaultShellStatus());
 shellStatus.onExitPreview = () => {
   shellStatus.previewMode = false;
+  if (typeof window !== "undefined") {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("preview")) {
+      url.searchParams.delete("preview");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
 };
 setShellStatusContext(shellStatus);
+
+onMount(() => {
+  const params = new URLSearchParams(window.location.search);
+  const previewParam = params.get("preview");
+  if (previewParam === "3am" || previewParam === "1" || previewParam === "true") {
+    shellStatus.previewMode = true;
+  }
+});
 
 const activeNav = $derived.by((): PublicNavKey => {
   const path = page.url.pathname;

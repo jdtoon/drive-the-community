@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { FlagReason, NightWatchCard } from "@final-third/rpc-types";
 import { Badge, Button, SurfaceCard } from "@final-third/ui";
-import { onMount } from "svelte";
+import { onMount, untrack } from "svelte";
 import FlagModal from "$lib/components/FlagModal.svelte";
 import WatchDuaCard from "$lib/components/WatchDuaCard.svelte";
 import { detectInitialCity } from "$lib/state/horizon.js";
@@ -97,11 +97,14 @@ async function loadDeck(): Promise<void> {
 
 $effect(() => {
   if (!mounted) return;
+  const isPreview = previewMode;
   if (shellStatus) {
-    shellStatus.modeBadge = previewMode ? "PREVIEW 3 AM WATCH" : "NIGHT WATCH";
-    shellStatus.modeTone = previewMode ? "accent" : "qiyam";
+    shellStatus.modeBadge = isPreview ? "PREVIEW 3 AM WATCH" : "NIGHT WATCH";
+    shellStatus.modeTone = isPreview ? "accent" : "qiyam";
   }
-  void loadDeck();
+  untrack(() => {
+    void loadDeck();
+  });
 });
 
 onMount(() => {
