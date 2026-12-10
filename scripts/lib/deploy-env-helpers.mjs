@@ -325,6 +325,17 @@ export function buildDeployPlan(config, envName, options = {}) {
       configPath: "apps/ops-pwa/wrangler.jsonc",
       present: Boolean(pathExists("apps/ops-pwa/wrangler.jsonc")),
     },
+    ...(envConfig.launchWorker
+      ? [
+          {
+            name: "launch-site",
+            scriptName: envConfig.launchWorker,
+            dir: "apps/launch-site",
+            configPath: "apps/launch-site/wrangler.jsonc",
+            present: Boolean(pathExists("apps/launch-site/wrangler.jsonc")),
+          },
+        ]
+      : []),
   ];
 
   return {
@@ -422,6 +433,7 @@ export function getAllEnvWorkerNames(envConfig) {
   const names = [
     envConfig.publicWorker,
     envConfig.opsWorker,
+    envConfig.launchWorker,
     envConfig.publicGateway,
     envConfig.opsGateway,
     ...(envConfig.services ?? []),
