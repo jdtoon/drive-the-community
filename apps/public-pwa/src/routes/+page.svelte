@@ -146,11 +146,13 @@ $effect(() => {
     return;
   }
 
+  const city = selectedCity;
   const emitArc = () => {
-    const arc = buildSyntheticPreviewArc(previewArcStep, selectedCity, new Date());
+    const arc = buildSyntheticPreviewArc(previewArcStep, city, new Date());
     previewArcStep += 1;
-    previewRecentArcs = mergeRecentArcs(previewRecentArcs, [arc]);
-    globe?.pushArc({
+    const current = untrack(() => previewRecentArcs);
+    previewRecentArcs = mergeRecentArcs(current, [arc]);
+    untrack(() => globe)?.pushArc({
       kind: arc.type,
       from: { lat: arc.fromLat, lon: arc.fromLon, label: arc.fromCity },
       to: { lat: arc.toLat, lon: arc.toLon, label: arc.toCity },
@@ -158,7 +160,7 @@ $effect(() => {
     whisperText = `Sample · ${formatArcWhisper(arc)}`;
   };
 
-  emitArc();
+  untrack(emitArc);
   const timer = window.setInterval(emitArc, 3500);
   return () => {
     window.clearInterval(timer);
