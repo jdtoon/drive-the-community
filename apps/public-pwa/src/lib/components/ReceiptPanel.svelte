@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Badge, Button, SurfaceCard } from "@final-third/ui";
+import { Button } from "@final-third/ui";
 import { onMount } from "svelte";
 import type { StoredReceipt } from "$lib/storage/receipts.js";
 import { buildReceiptLink } from "$lib/storage/receipts.js";
@@ -7,12 +7,11 @@ import { buildReceiptLink } from "$lib/storage/receipts.js";
 interface Props {
   variant: "approved" | "flagged_review";
   receipt: StoredReceipt;
-  message?: string;
   saved: boolean;
   onAnother: () => void;
 }
 
-let { variant, receipt, message = "", saved, onAnother }: Props = $props();
+let { variant, receipt, saved, onAnother }: Props = $props();
 let heading: HTMLHeadingElement | undefined = $state(undefined);
 let copyStatus = $state("");
 
@@ -23,40 +22,28 @@ onMount(() => {
 async function copyLink(): Promise<void> {
   try {
     await navigator.clipboard.writeText(buildReceiptLink(window.location.origin, receipt));
-    copyStatus = "Private receipt link copied. Keep it somewhere only you can see.";
+    copyStatus = "Copied. Keep this link to yourself.";
   } catch {
-    copyStatus = "Couldn't copy automatically. Your receipt is still saved on this device.";
+    copyStatus = "Couldn't copy the link.";
   }
 }
 </script>
 
-<SurfaceCard tone="card" reticle padding="lg" as="section">
-  <div class="panel" data-guardian-state={variant}>
-    {#if variant === "approved"}
-      <Badge tone="qiyam" mono>AI ADAB GUARDIAN · APPROVED</Badge>
-      <h2 class="title ok" tabindex="-1" bind:this={heading}>Your dua is rising.</h2>
-      <p class="copy">It is travelling across the night sky now. Watchers will say Ameen.</p>
-    {:else}
-      <Badge tone="guidance" mono>AI ADAB GUARDIAN · BRIEF REVIEW</Badge>
-      <h2 class="title hold" tabindex="-1" bind:this={heading}>A moderator is taking a quiet look.</h2>
-      <p class="copy">
-        {message || "Your note is held briefly before it joins the night sky."}
-        You don't need to do anything.
-      </p>
-    {/if}
-    <p class="copy">
-      {saved
-        ? "A private receipt is saved on this device only."
-        : "We couldn't save a receipt on this device — copy the private link below to keep it."}
-    </p>
-    <div class="actions">
-      <Button variant="secondary" onclick={copyLink}>Copy Private Receipt Link</Button>
-      <a class="link" href="/my-duas">My Private Duas</a>
-      <Button variant="ghost" onclick={onAnother}>Write another dua</Button>
-    </div>
-    <p class="status" aria-live="polite">{copyStatus}</p>
+<section class="panel" data-guardian-state={variant}>
+  <h2 class="title" tabindex="-1" bind:this={heading}>Dua sent.</h2>
+  {#if variant === "flagged_review"}
+    <p class="copy">A moderator will check it first.</p>
+  {/if}
+  {#if !saved}
+    <p class="copy">Couldn't save it on this device. Copy the link to keep it.</p>
+  {/if}
+  <div class="actions">
+    <a class="link" href="/my-duas">My Duas</a>
+    <Button variant="secondary" onclick={copyLink}>Copy link</Button>
+    <Button variant="ghost" onclick={onAnother}>Make another</Button>
   </div>
-</SurfaceCard>
+  <p class="status" aria-live="polite">{copyStatus}</p>
+</section>
 
 <style>
   .panel {
@@ -77,14 +64,6 @@ async function copyLink(): Promise<void> {
   .title:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
-  }
-
-  .ok {
-    color: var(--qiyam);
-  }
-
-  .hold {
-    color: var(--guidance);
   }
 
   .copy {
@@ -122,8 +101,7 @@ async function copyLink(): Promise<void> {
   .status {
     margin: 0;
     min-height: 1.2em;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: var(--fg-muted);
   }
 </style>

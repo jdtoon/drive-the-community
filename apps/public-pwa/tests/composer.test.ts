@@ -4,6 +4,7 @@ import {
   canSubmit,
   counterLabel,
   mapResponse,
+  rejectionMessage,
   submitDua,
 } from "../src/lib/state/composer.js";
 import {
@@ -152,5 +153,14 @@ describe("composer outcomes", () => {
     expect(down.kind).toBe("error");
     const bad = await submitDua(json({ nope: 1 }, 500), request, NOW);
     expect(bad.kind).toBe("error");
+  });
+
+  it("explains every rejection in fixed words and says the draft is kept", () => {
+    expect(rejectionMessage("CONTAINS_PII")).toBe(
+      "Remove phone numbers, emails or bank details. Your dua is still here.",
+    );
+    expect(rejectionMessage("ANY_AI_REASON")).toBe(
+      "This can't be posted. Please change the wording. Your dua is still here.",
+    );
   });
 });

@@ -10,7 +10,6 @@ import {
   buildReceiptLink,
   getOrCreateWatcherSessionId,
   loadReceipts,
-  maskReceiptToken,
   type ReceiptStorage,
   removeReceipt,
   type StoredReceipt,
@@ -59,10 +58,6 @@ describe("receipts vault P4 extensions", () => {
     );
     expect(first).toBe("11111111-2222-4333-8444-555555555555");
     expect(second).toBe(first);
-  });
-
-  it("masks receipt tokens without revealing the secret body", () => {
-    expect(maskReceiptToken(sampleReceipt.receiptToken)).toBe("thl_emea_••••3456");
   });
 
   it("computes lowercase 64-char SHA-256 hex", async () => {

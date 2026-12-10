@@ -1,9 +1,4 @@
-import {
-  DIRECTION_B_PALETTE,
-  GLOBE_TOKENS,
-  SHARE_CARD_TOKENS,
-  TYPOGRAPHY_TOKENS,
-} from "@final-third/design-tokens";
+import { GLOBE_TOKENS, SHARE_CARD_TOKENS, TYPOGRAPHY_TOKENS } from "@final-third/design-tokens";
 
 /**
  * Strictly Zero-PII input contract for the 9:16 Shareable Night Card.
@@ -14,7 +9,6 @@ export interface NightCardInput {
   readonly ameenCount: number;
   readonly citiesReached?: readonly string[];
   readonly windowLabel: string;
-  readonly fajrCountdownLabel?: string;
   readonly dateLabel: string;
 }
 
@@ -24,7 +18,6 @@ export interface SanitizedNightCardData {
   readonly citiesLine: string;
   readonly headline: string;
   readonly windowLabel: string;
-  readonly fajrLabel: string;
   readonly dateLabel: string;
 }
 
@@ -40,22 +33,20 @@ export function sanitizeNightCardInput(input: NightCardInput): SanitizedNightCar
 
   const headline =
     safeCount === 0
-      ? "Awake in the quiet third"
+      ? "Awake tonight"
       : safeCount === 1
-        ? "1 quiet Ameen rising"
-        : `${safeCount.toLocaleString("en-US")} quiet Ameens rising`;
+        ? "1 Ameen"
+        : `${safeCount.toLocaleString("en-US")} Ameens`;
 
-  const citiesLine =
-    safeCities.length > 0 ? `Across ${safeCities.join(" · ")}` : `${safeCity} horizon`;
+  const citiesLine = safeCities.join(" · ");
 
   return {
     cityName: safeCity,
     ameenCount: safeCount,
     citiesLine,
     headline,
-    windowLabel: input.windowLabel.trim().slice(0, 32) || "LAST THIRD OF THE NIGHT",
-    fajrLabel: input.fajrCountdownLabel?.trim().slice(0, 32) || "",
-    dateLabel: input.dateLabel.trim().slice(0, 32) || "NIGHT WATCH",
+    windowLabel: input.windowLabel.trim().slice(0, 32),
+    dateLabel: input.dateLabel.trim().slice(0, 32),
   };
 }
 
@@ -63,7 +54,7 @@ export function buildShareFileName(date: Date): string {
   const yyyy = String(date.getUTCFullYear()).padStart(4, "0");
   const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
   const dd = String(date.getUTCDate()).padStart(2, "0");
-  return `final-third-night-card-${yyyy}-${mm}-${dd}.png`;
+  return `thuluth-${yyyy}-${mm}-${dd}.png`;
 }
 
 function drawReticleCorners(
@@ -183,14 +174,14 @@ export function renderNightCardToCanvas(
   ctx.fillText("Thuluth", cx, 246);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.mutedInk;
-  ctx.font = `500 24px ${TYPOGRAPHY_TOKENS.mono}`;
-  ctx.fillText(`ZERO-PII NIGHT MILESTONE · ${data.dateLabel.toUpperCase()}`, cx, 296);
+  ctx.font = `400 34px ${TYPOGRAPHY_TOKENS.sans}`;
+  ctx.fillText(data.dateLabel, cx, 312);
 
   // 5. Focal milestone card (reticle framed)
   const cardX = 88;
   const cardY = 1190;
   const cardW = width - cardX * 2;
-  const cardH = 440;
+  const cardH = 390;
 
   ctx.fillStyle = SHARE_CARD_TOKENS.cardSurface;
   ctx.fillRect(cardX, cardY, cardW, cardH);
@@ -200,34 +191,20 @@ export function renderNightCardToCanvas(
   drawReticleCorners(ctx, cardX, cardY, cardW, cardH, 24);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.accentColor;
-  ctx.font = `500 24px ${TYPOGRAPHY_TOKENS.mono}`;
-  ctx.fillText(`${data.cityName.toUpperCase()} · ${data.windowLabel}`, cx, cardY + 72);
+  ctx.font = `400 34px ${TYPOGRAPHY_TOKENS.sans}`;
+  ctx.fillText(`${data.cityName} · ${data.windowLabel}`, cx, cardY + 92);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.primaryInk;
-  ctx.font = `400 68px ${TYPOGRAPHY_TOKENS.display}`;
-  ctx.fillText(data.headline, cx, cardY + 178);
+  ctx.font = `400 92px ${TYPOGRAPHY_TOKENS.display}`;
+  ctx.fillText(data.headline, cx, cardY + 210);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.secondaryInk;
   ctx.font = `400 32px ${TYPOGRAPHY_TOKENS.sans}`;
-  ctx.fillText(data.citiesLine, cx, cardY + 250);
-
-  if (data.fajrLabel) {
-    ctx.fillStyle = DIRECTION_B_PALETTE.qiyam;
-    ctx.font = `500 26px ${TYPOGRAPHY_TOKENS.mono}`;
-    ctx.fillText(data.fajrLabel.toUpperCase(), cx, cardY + 324);
-  }
+  ctx.fillText(data.citiesLine, cx, cardY + 268);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.mutedInk;
-  ctx.font = `400 24px ${TYPOGRAPHY_TOKENS.arabic}`;
-  ctx.fillText("وَلَكَ بِمِثْلٍ · And for you the same", cx, cardY + 390);
-
-  // 6. Bottom Zero-PII guarantee footer
-  ctx.fillStyle = SHARE_CARD_TOKENS.mutedInk;
-  ctx.font = `500 22px ${TYPOGRAPHY_TOKENS.mono}`;
-  ctx.fillText("ZERO DUA TEXT · ZERO IDENTITY · BUILT ON-DEVICE", cx, 1780);
-  ctx.fillStyle = SHARE_CARD_TOKENS.secondaryInk;
-  ctx.font = `400 24px ${TYPOGRAPHY_TOKENS.mono}`;
-  ctx.fillText("thefinalthird.app", cx, 1824);
+  ctx.font = `400 40px ${TYPOGRAPHY_TOKENS.arabic}`;
+  ctx.fillText("وَلَكَ بِمِثْلٍ · And for you the same", cx, cardY + 334);
 
   return data;
 }

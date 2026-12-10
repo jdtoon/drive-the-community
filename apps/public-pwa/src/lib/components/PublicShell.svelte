@@ -1,7 +1,5 @@
 <script lang="ts">
-import { Badge } from "@final-third/ui";
 import type { Snippet } from "svelte";
-import { PREVIEW_BANNER_LABEL } from "$lib/state/preview-mode.js";
 import type { PublicNavKey, PublicShellStatus } from "$lib/state/shell-context.js";
 
 interface Props {
@@ -13,8 +11,8 @@ interface Props {
 let { activeNav, status, children }: Props = $props();
 
 const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; readonly href: string }[] = [
-  { key: "globe", label: "Globe", href: "/" },
-  { key: "watch", label: "Watch", href: "/watch" },
+  { key: "globe", label: "Home", href: "/" },
+  { key: "watch", label: "Ameen", href: "/watch" },
   { key: "my-duas", label: "My Duas", href: "/my-duas" },
   { key: "qiyam", label: "Qiyam", href: "/qiyam" },
 ];
@@ -27,41 +25,27 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
         <span class="brand-arabic" lang="ar" dir="rtl">ثلث</span>
         <span class="brand-titles">
           <span class="brand-name">Thuluth</span>
-          <span class="privacy-line">The last third of the night</span>
+          <span class="brand-motto">The last third of the night</span>
         </span>
       </a>
 
-      <div class="topbar-badges">
-        {#if status.localTimeLabel}
-          <Badge tone="neutral" mono>{status.localTimeLabel} LOCAL</Badge>
-        {/if}
-        <Badge tone={status.modeTone} mono>{status.modeBadge}</Badge>
+      <div class="topbar-status">
         {#if status.offline}
-          <Badge tone="guidance" mono>OFFLINE</Badge>
-        {:else if status.wsDegraded}
-          <Badge tone="neutral" mono>ARCS PAUSED</Badge>
+          <span class="offline-label" role="status">Offline</span>
+        {/if}
+        {#if status.previewMode}
+          <button
+            type="button"
+            class="preview-exit-btn"
+            onclick={() => status.onExitPreview?.()}
+            aria-label="Preview with sample duas. Exit preview"
+          >
+            Preview · Exit
+          </button>
         {/if}
       </div>
     </div>
   </header>
-
-  {#if status.previewMode}
-    <div class="preview-topbar" role="status" aria-live="polite">
-      <div class="preview-topbar__inner">
-        <span class="preview-topbar__label">
-          <span class="preview-topbar__dot" aria-hidden="true">●</span>
-          <span>{PREVIEW_BANNER_LABEL}</span>
-        </span>
-        <button
-          type="button"
-          class="preview-exit-btn"
-          onclick={() => status.onExitPreview?.()}
-        >
-          Exit Preview
-        </button>
-      </div>
-    </div>
-  {/if}
 
   <main class="public-main">
     {#if children}
@@ -96,14 +80,12 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
   }
 
   .public-topbar {
-    border-bottom: 1px solid var(--border-subtle);
-    background-color: var(--bg-elevated);
-    padding: 10px 11px;
+    padding: 6px 11px;
   }
 
   @media (min-width: 390px) {
     .public-topbar {
-      padding: 12px 15px;
+      padding: 8px 15px;
     }
   }
 
@@ -112,10 +94,9 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
     max-width: 1180px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
+    gap: 8px;
   }
 
   .brand-lockup {
@@ -159,69 +140,32 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
     }
   }
 
-  .privacy-line {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.06em;
+  .brand-motto {
+    font-size: 0.6875rem;
     color: var(--fg-muted);
+    white-space: nowrap;
   }
 
-  .topbar-badges {
+  .topbar-status {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    max-width: 100%;
+    gap: 12px;
   }
 
-  .preview-topbar {
-    border-bottom: 1px solid var(--border-interactive);
-    background-color: var(--bg-card);
-    padding: 8px 11px;
-  }
-
-  @media (min-width: 390px) {
-    .preview-topbar {
-      padding: 8px 15px;
-    }
-  }
-
-  .preview-topbar__inner {
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-  }
-
-  .preview-topbar__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    min-width: 0;
-  }
-
-  .preview-topbar__dot {
-    font-size: 0.65rem;
-    flex-shrink: 0;
+  .offline-label {
+    font-size: 0.8125rem;
+    color: var(--guidance);
   }
 
   .preview-exit-btn {
     min-height: 44px;
     min-width: 44px;
-    padding: 6px 12px;
+    padding: 6px 8px;
+    white-space: nowrap;
     border-radius: var(--radius-button);
     border: 1px solid var(--accent);
-    background-color: var(--bg-elevated);
-    color: var(--fg-primary);
+    background-color: transparent;
+    color: var(--accent);
     font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 600;
@@ -271,7 +215,7 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
     bottom: 0;
     left: 0;
     z-index: 30;
-    background-color: var(--bg-elevated);
+    background-color: var(--bg-canvas);
     border-top: 1px solid var(--border-subtle);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   }
@@ -319,8 +263,6 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
 
   .nav-item--active {
     color: var(--accent);
-    background-color: var(--bg-card);
-    border-color: var(--border-interactive);
     font-weight: 600;
   }
 

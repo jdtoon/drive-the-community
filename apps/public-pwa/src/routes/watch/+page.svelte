@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { FlagReason, NightWatchCard } from "@final-third/rpc-types";
-import { Badge, Button, SurfaceCard } from "@final-third/ui";
+import { Button, SurfaceCard } from "@final-third/ui";
 import { onMount, untrack } from "svelte";
 import FlagModal from "$lib/components/FlagModal.svelte";
 import WatchDuaCard from "$lib/components/WatchDuaCard.svelte";
@@ -61,12 +61,6 @@ const currentSent = $derived(
       )
     : false,
 );
-const deckPositionLabel = $derived(
-  activeCards.length > 0
-    ? `${previewMode ? "SAMPLE " : ""}CARD ${String(currentIndex + 1).padStart(2, "0")} / ${String(activeCards.length).padStart(2, "0")} · ONE AT A TIME`
-    : "NIGHT WATCH · ONE AT A TIME",
-);
-
 async function loadDeck(): Promise<void> {
   if (previewMode) {
     loading = false;
@@ -75,7 +69,7 @@ async function loadDeck(): Promise<void> {
     now = new Date();
     previewState = createInitialPreviewWatchState(now);
     currentIndex = 0;
-    liveAnnouncement = `Preview Mode: showing sample card 1 of ${previewState.cards.length}.`;
+    liveAnnouncement = `Sample dua 1 of ${previewState.cards.length}.`;
     return;
   }
   loading = true;
@@ -91,17 +85,13 @@ async function loadDeck(): Promise<void> {
   cards = [...outcome.items];
   currentIndex = 0;
   if (cards.length > 0) {
-    liveAnnouncement = `Showing card 1 of ${cards.length}.`;
+    liveAnnouncement = `Dua 1 of ${cards.length}.`;
   }
 }
 
 $effect(() => {
   if (!mounted) return;
-  const isPreview = previewMode;
-  if (shellStatus) {
-    shellStatus.modeBadge = isPreview ? "PREVIEW 3 AM WATCH" : "NIGHT WATCH";
-    shellStatus.modeTone = isPreview ? "accent" : "qiyam";
-  }
+  void previewMode;
   untrack(() => {
     void loadDeck();
   });
@@ -137,7 +127,7 @@ async function handleSayAmeen(): Promise<void> {
     queueMicrotask(() => {
       rippleActive = true;
     });
-    liveAnnouncement = `Sample Ameen ripple — ${AMEEN_WHISPER_EN} ${AMEEN_WHISPER_AR}`;
+    liveAnnouncement = `Ameen. ${AMEEN_WHISPER_EN} ${AMEEN_WHISPER_AR}`;
     return;
   }
   if (offline) return;
@@ -168,7 +158,7 @@ async function handleSayAmeen(): Promise<void> {
   queueMicrotask(() => {
     rippleActive = true;
   });
-  liveAnnouncement = `Ameen sent — ${AMEEN_WHISPER_EN} ${AMEEN_WHISPER_AR}`;
+  liveAnnouncement = `Ameen sent. ${AMEEN_WHISPER_EN} ${AMEEN_WHISPER_AR}`;
 }
 
 function handleNextCard(): void {
@@ -176,15 +166,15 @@ function handleNextCard(): void {
   rippleActive = false;
   if (currentIndex + 1 < activeCards.length) {
     currentIndex += 1;
-    liveAnnouncement = `Showing card ${currentIndex + 1} of ${activeCards.length}.`;
+    liveAnnouncement = `Dua ${currentIndex + 1} of ${activeCards.length}.`;
   } else if (previewMode) {
     previewState = { ...previewState, cards: [] };
     currentIndex = 0;
-    liveAnnouncement = "You have prayed through every sample card in this preview watch.";
+    liveAnnouncement = "No more duas right now.";
   } else {
     cards = [];
     currentIndex = 0;
-    liveAnnouncement = "You have prayed through every active card in this watch.";
+    liveAnnouncement = "No more duas right now.";
   }
 }
 
@@ -198,7 +188,7 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
       currentIndex = Math.max(0, previewState.cards.length - 1);
     }
     rippleActive = false;
-    liveAnnouncement = "Sample card dismissed locally (Preview Mode never writes to live shards).";
+    liveAnnouncement = "Sample dua removed.";
     return;
   }
   flagBusy = true;
@@ -220,48 +210,29 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
   rippleActive = false;
   liveAnnouncement =
     remaining.length > 0
-      ? `Report submitted. Showing card ${currentIndex + 1} of ${remaining.length}.`
-      : "Report submitted. You have prayed through every active card in this watch.";
+      ? `Report sent. Dua ${currentIndex + 1} of ${remaining.length}.`
+      : "Report sent. No more duas right now.";
 }
 </script>
 
 <svelte:head>
-  <title>Night Watch Ameen Deck — Thuluth</title>
+  <title>Ameen — Thuluth</title>
 </svelte:head>
 
-<section class="watch-page" aria-label="Night Watch Single-Card Ameen Deck">
-  <header class="context-bar">
-    <span class="context-label">{deckPositionLabel}</span>
-    <span class="context-meta">{previewMode ? "Simulated · Zero DB writes" : "Zero feeds"}</span>
-  </header>
-
-  {#if offline && !previewMode}
-    <div class="offline-banner" role="status">
-      <Badge tone="guidance" mono>OFFLINE</Badge>
-      <span>You are offline. Saying Ameen and refreshing cards will resume when reconnected.</span>
-    </div>
-  {/if}
-
+<section class="watch-page" aria-label="Duas from others">
   {#if loading}
     <SurfaceCard tone="card" reticle padding="lg" as="article">
-      <div class="skeleton-card" aria-busy="true" aria-label="Loading Night Watch card">
+      <div class="skeleton-card" aria-busy="true" aria-label="Loading">
         <div class="skeleton-line short"></div>
         <div class="skeleton-line tall"></div>
         <div class="skeleton-line medium"></div>
       </div>
     </SurfaceCard>
   {:else if loadError && activeCards.length === 0}
-    <SurfaceCard tone="card" reticle padding="lg" as="article">
-      <div class="state-card">
-        <Badge tone="guidance" mono>NIGHT WATCH · CONNECTION PAUSED</Badge>
-        <h1 class="state-title">The watch could not be reached.</h1>
-        <p class="state-copy">{loadError}</p>
-        <div class="state-actions">
-          <Button variant="primary" onclick={loadDeck}>Try Again</Button>
-          <a class="nav-link" href="/qiyam">Quiet Qiyam</a>
-        </div>
-      </div>
-    </SurfaceCard>
+    <div class="state-card">
+      <h1 class="state-title">{loadError}</h1>
+      <Button variant="primary" onclick={loadDeck}>Try again</Button>
+    </div>
   {:else if currentCard}
     <WatchDuaCard
       card={currentCard}
@@ -280,20 +251,13 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
       }}
     />
   {:else}
-    <SurfaceCard tone="card" reticle padding="lg" as="article">
-      <div class="state-card">
-        <Badge tone="qiyam" mono>ALL CAUGHT UP</Badge>
-        <h1 class="state-title">You have prayed through every active card in this watch.</h1>
-        <p class="state-copy">
-          Sit in Quiet Qiyam or return a little later as new duas arrive.
-        </p>
-        <div class="state-actions">
-          <a class="primary-link" href="/qiyam">Enter Quiet Qiyam</a>
-          <Button variant="secondary" onclick={loadDeck}>Refresh Watch</Button>
-          <a class="nav-link" href="/compose">Send a Private Dua</a>
-        </div>
+    <div class="state-card">
+      <h1 class="state-title">No more duas right now.</h1>
+      <div class="state-actions">
+        <a class="primary-link" href="/compose">Make dua</a>
+        <Button variant="secondary" onclick={loadDeck}>Refresh</Button>
       </div>
-    </SurfaceCard>
+    </div>
   {/if}
 
   <p class="sr-only" aria-live="polite">{liveAnnouncement}</p>
@@ -331,33 +295,6 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
     gap: 14px;
   }
 
-  .context-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-
-  .offline-banner {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--border-subtle);
-    background-color: var(--bg-elevated);
-    font-size: 0.84rem;
-    color: var(--fg-secondary);
-  }
-
-  .nav-link,
   .primary-link {
     display: inline-flex;
     align-items: center;
@@ -365,33 +302,21 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
     min-height: 44px;
     padding: 10px 14px;
     border-radius: var(--radius-button);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: none;
-    text-align: center;
-  }
-
-  .nav-link {
-    border: 1px solid var(--border-interactive);
-    background-color: var(--bg-subtle);
-    color: var(--fg-primary);
-  }
-
-  .nav-link:hover {
-    border-color: var(--accent);
-  }
-
-  .primary-link {
     border: 1px solid var(--accent);
     background-color: var(--accent);
     color: var(--on-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
   }
 
   .state-card {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 16px;
+    padding: 48px 0;
+    text-align: center;
   }
 
   .state-title {
@@ -401,13 +326,6 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
     font-weight: 400;
     line-height: 1.2;
     color: var(--fg-primary);
-  }
-
-  .state-copy {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--fg-secondary);
   }
 
   .state-actions {

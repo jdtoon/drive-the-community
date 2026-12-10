@@ -39,6 +39,7 @@ const activeNav = $derived.by((): PublicNavKey => {
   if (path.startsWith("/my-duas")) return "my-duas";
   if (path.startsWith("/qiyam")) return "qiyam";
   if (path.startsWith("/compose")) return "compose";
+  if (path.startsWith("/share")) return "share";
   return "globe";
 });
 </script>

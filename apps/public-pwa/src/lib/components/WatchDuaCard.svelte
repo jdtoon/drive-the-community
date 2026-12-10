@@ -1,6 +1,5 @@
 <script lang="ts">
-import { Badge, Button, CategoryChip, SurfaceCard } from "@final-third/ui";
-import { CATEGORY_LABELS } from "$lib/state/composer.js";
+import { Button, SurfaceCard } from "@final-third/ui";
 import type { WatchCardItem } from "$lib/state/preview-mode.js";
 import { AMEEN_WHISPER_AR, AMEEN_WHISPER_EN, formatRelativeAge } from "$lib/state/watch.js";
 
@@ -36,39 +35,16 @@ let {
 <article class="deck-stage" data-dua-id={card.duaId}>
   <SurfaceCard tone="card" reticle padding="lg" as="div">
     <div class="dua-card">
-      <div class="card-head">
-        <div class="card-chips">
-          <CategoryChip label={CATEGORY_LABELS[card.category]} selected={false} />
-          {#if previewMode}
-            <Badge tone="accent" mono>Sample</Badge>
-          {/if}
-        </div>
-        <span class="card-origin">
-          {card.cityLabel} · {formatRelativeAge(card.createdAt, now)}
-        </span>
-      </div>
-
-      <p class="invocation" lang="ar" dir="rtl">يَا رَبّ</p>
-
       <blockquote class="dua-text">{card.text}</blockquote>
 
       <div class="card-footer">
-        <span class="ameen-tally">
-          <span class="tally-dot" aria-hidden="true">●</span>
-          <span>
-            {card.ameenCount}
-            {card.ameenCount === 1 ? "quiet Ameen" : "quiet Ameens"} tonight
-          </span>
+        <span class="meta">
+          {previewMode ? "Sample · " : ""}{card.cityLabel} · {formatRelativeAge(card.createdAt, now)}
         </span>
-
-        <button
-          type="button"
-          class="flag-btn"
-          onclick={onOpenFlag}
-          aria-label="Flag this dua discreetly"
-        >
-          ⚑ Flag
-        </button>
+        <span class="meta">
+          {card.ameenCount}
+          {card.ameenCount === 1 ? "Ameen" : "Ameens"}
+        </span>
       </div>
 
       {#if currentSent}
@@ -92,20 +68,17 @@ let {
       onclick={onSayAmeen}
     >
       {#if ameenBusy}
-        Sending Ameen…
+        Sending…
       {:else if currentSent}
-        Ameen Sent · Arc Rising ✦
+        Ameen ✓
       {:else}
-        Say Ameen
+        Ameen
       {/if}
     </Button>
 
-    <div class="secondary-row">
-      <Button variant="secondary" fullWidth onclick={onNextCard}>
-        Next Quiet Dua →
-      </Button>
-      <a class="nav-link" href="/qiyam">Quiet Qiyam</a>
-    </div>
+    <Button variant="secondary" fullWidth onclick={onNextCard}>Next</Button>
+
+    <button type="button" class="flag-btn" onclick={onOpenFlag}>Report</button>
   </div>
 </article>
 
@@ -120,35 +93,6 @@ let {
     display: flex;
     flex-direction: column;
     gap: 16px;
-  }
-
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .card-chips {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .card-origin {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--fg-muted);
-  }
-
-  .invocation {
-    margin: 0;
-    font-family: var(--font-arabic);
-    font-size: 1.25rem;
-    color: var(--accent);
-    line-height: 1.6;
   }
 
   .dua-text {
@@ -166,23 +110,12 @@ let {
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    padding-top: 10px;
-    border-top: 1px solid var(--border-subtle);
   }
 
-  .ameen-tally {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+  .meta {
+    font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
-    color: var(--fg-secondary);
-  }
-
-  .tally-dot {
-    color: var(--qiyam);
-    font-size: 0.65rem;
+    color: var(--fg-muted);
   }
 
   .flag-btn {
@@ -190,20 +123,17 @@ let {
     min-width: 44px;
     padding: 8px 12px;
     border-radius: var(--radius-button);
-    border: 1px solid var(--border-subtle);
-    background-color: var(--bg-elevated);
+    align-self: center;
+    border: 0;
+    background-color: transparent;
     color: var(--fg-muted);
     font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
-    transition:
-      border-color var(--motion-duration-fast) var(--motion-ease),
-      color var(--motion-duration-fast) var(--motion-ease);
   }
 
   .flag-btn:hover {
     color: var(--fg-primary);
-    border-color: var(--border-interactive);
   }
 
   .flag-btn:focus-visible {
@@ -217,10 +147,8 @@ let {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 4px 0;
     border-radius: var(--radius-button);
-    border: 1px solid var(--qiyam);
-    background-color: var(--bg-elevated);
   }
 
   .ameen-whisper.ripple {
@@ -264,31 +192,5 @@ let {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .secondary-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border-radius: var(--radius-button);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: none;
-    text-align: center;
-    border: 1px solid var(--border-interactive);
-    background-color: var(--bg-subtle);
-    color: var(--fg-primary);
-  }
-
-  .nav-link:hover {
-    border-color: var(--accent);
   }
 </style>

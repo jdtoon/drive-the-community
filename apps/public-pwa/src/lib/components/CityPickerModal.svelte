@@ -1,6 +1,6 @@
 <script lang="ts">
 import { CURATED_WORLD_CITIES, type CuratedCity, type ShardRegion } from "@final-third/solar-math";
-import { Badge, ModalDialog } from "@final-third/ui";
+import { ModalDialog } from "@final-third/ui";
 import { groupCitiesByRegion } from "$lib/state/horizon.js";
 
 interface Props {
@@ -15,9 +15,9 @@ let { open, selectedCityId, onSelectCity, onClose }: Props = $props();
 let query = $state("");
 
 const REGION_META: readonly { readonly key: ShardRegion; readonly label: string }[] = [
-  { key: "emea", label: "EMEA · Europe, Middle East & Africa" },
-  { key: "apac", label: "APAC · Asia & Pacific" },
-  { key: "americas", label: "AMERICAS · North & South America" },
+  { key: "emea", label: "Europe, Middle East & Africa" },
+  { key: "apac", label: "Asia & Pacific" },
+  { key: "americas", label: "Americas" },
 ];
 
 const grouped = $derived(groupCitiesByRegion(CURATED_WORLD_CITIES, query));
@@ -39,23 +39,22 @@ function handleClose(): void {
 
 <ModalDialog
   {open}
-  title="Choose Your Coarse City"
-  description="Used only to calculate tonight's last third of the night and regional band. Zero GPS or exact location."
+  title="City"
   onclose={handleClose}
 >
   <div class="city-picker">
-    <label class="search-label" for="city-search-input">Search city or country</label>
     <input
       id="city-search-input"
       type="search"
       class="city-search-input"
-      placeholder="e.g. Makkah, London, Jakarta, Toronto…"
+      placeholder="Search"
+      aria-label="Search city or country"
       bind:value={query}
       autocomplete="off"
     />
 
     {#if totalMatches === 0}
-      <p class="city-empty">No curated cities match "{query}".</p>
+      <p class="city-empty">No city found.</p>
     {:else}
       <div class="region-list">
         {#each REGION_META as region (region.key)}
@@ -75,9 +74,6 @@ function handleClose(): void {
                       <span class="city-option__name">{city.name}</span>
                       <span class="city-option__country">{city.country}</span>
                     </span>
-                    {#if isSelected}
-                      <Badge tone="accent" mono>CURRENT</Badge>
-                    {/if}
                   </button>
                 {/each}
               </div>
@@ -94,14 +90,6 @@ function handleClose(): void {
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-
-  .search-label {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
   }
 
   .city-search-input {

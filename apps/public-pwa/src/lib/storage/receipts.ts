@@ -156,15 +156,6 @@ export async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Masks a receipt token for calm UI display (never reveals full secret). */
-export function maskReceiptToken(token: string): string {
-  if (token.length <= 8) return "••••";
-  const prefixEnd = token.indexOf("_", token.indexOf("_") + 1);
-  const prefix = prefixEnd > 0 && prefixEnd < 16 ? token.slice(0, prefixEnd + 1) : "";
-  const tail = token.slice(-4);
-  return `${prefix}••••${tail}`;
-}
-
 /** The only place in the app allowed to touch localStorage (P3/P4 private receipt vault). */
 export function getDeviceStorage(): ReceiptStorage {
   return globalThis.localStorage;

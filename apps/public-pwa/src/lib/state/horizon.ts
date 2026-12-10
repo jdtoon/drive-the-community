@@ -94,18 +94,6 @@ export function getActiveCitiesInFinalThird(now: Date): readonly CuratedCity[] {
   );
 }
 
-export function formatActiveBandSummary(activeCities: readonly CuratedCity[]): string {
-  if (activeCities.length === 0) {
-    return "THULUTH NIGHT WATCH";
-  }
-  const featured = activeCities.slice(0, 2).map((c) => c.name.toUpperCase());
-  if (featured.length === 1) {
-    return `LAST THIRD NOW · ${featured[0]}`;
-  }
-  const extra = activeCities.length > 2 ? ` +${activeCities.length - 2}` : "";
-  return `LAST THIRD NOW · ${featured[0]} & ${featured[1]}${extra}`;
-}
-
 export function mergeRecentArcs(
   existing: readonly GlobeRecentArc[],
   incoming: readonly GlobeRecentArc[],
@@ -255,13 +243,6 @@ export function mapRecentArcToGlobeEvent(
     to: { lat: arc.toLat, lon: arc.toLon, label: arc.toCity },
     persistent,
   };
-}
-
-export function formatArcWhisper(arc: GlobeRecentArc): string {
-  if (arc.type === "ameen") {
-    return `Ameen light rising · ${arc.fromCity} → ${arc.toCity}`;
-  }
-  return `Quiet dua carried · ${arc.fromCity} → ${arc.toCity}`;
 }
 
 export function groupCitiesByRegion(

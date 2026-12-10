@@ -26,9 +26,6 @@ describe("launch-site env-links", () => {
     expect(links.previewWatchUrl).toBe(
       "https://final-third-public-pwa-staging.drivethecommunity.workers.dev/?preview=3am",
     );
-    expect(links.opsShowcaseUrl).toBe(
-      "https://final-third-ops-pwa-staging.drivethecommunity.workers.dev/showcase",
-    );
   });
 
   it("resolves production CTA URLs when hosted on production", () => {
@@ -39,9 +36,6 @@ describe("launch-site env-links", () => {
     );
     expect(links.previewWatchUrl).toBe(
       "https://final-third-public-pwa.drivethecommunity.workers.dev/?preview=3am",
-    );
-    expect(links.opsShowcaseUrl).toBe(
-      "https://final-third-ops-pwa.drivethecommunity.workers.dev/showcase",
     );
   });
 });
