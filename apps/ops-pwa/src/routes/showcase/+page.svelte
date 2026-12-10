@@ -184,7 +184,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Judge Audit Showcase · Final Third Ops</title>
+  <title>Judge Audit Showcase · Thuluth Ops</title>
 </svelte:head>
 
 <OpsShell

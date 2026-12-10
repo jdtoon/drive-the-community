@@ -82,7 +82,7 @@ export function buildCityIcsPayload(
   const uid = `thuluth-${city.id}-${year}${month}${day}@finalthird`;
 
   return {
-    filename: `final-third-${city.id}.ics`,
+    filename: `thuluth-${city.id}.ics`,
     content: buildFinalThirdIcs(city.name, window, uid),
     mimeType: "text/calendar;charset=utf-8",
   };
@@ -96,14 +96,14 @@ export function getActiveCitiesInFinalThird(now: Date): readonly CuratedCity[] {
 
 export function formatActiveBandSummary(activeCities: readonly CuratedCity[]): string {
   if (activeCities.length === 0) {
-    return "GLOBAL FINAL THIRD WATCH";
+    return "THULUTH NIGHT WATCH";
   }
   const featured = activeCities.slice(0, 2).map((c) => c.name.toUpperCase());
   if (featured.length === 1) {
-    return `FINAL THIRD NOW · ${featured[0]}`;
+    return `LAST THIRD NOW · ${featured[0]}`;
   }
   const extra = activeCities.length > 2 ? ` +${activeCities.length - 2}` : "";
-  return `FINAL THIRD NOW · ${featured[0]} & ${featured[1]}${extra}`;
+  return `LAST THIRD NOW · ${featured[0]} & ${featured[1]}${extra}`;
 }
 
 export function mergeRecentArcs(

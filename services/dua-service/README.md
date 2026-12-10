@@ -1,6 +1,6 @@
 # `@final-third/dua-service`
 
-Private Cloudflare Worker RPC service (`DuaService` `WorkerEntrypoint`) managing regional D1 shards (`SHARD_EMEA`, `SHARD_APAC`, `SHARD_AMERICAS`) for The Final Third / Thuluth.
+Private Cloudflare Worker RPC service (`DuaService` `WorkerEntrypoint`) managing regional D1 shards (`SHARD_EMEA`, `SHARD_APAC`, `SHARD_AMERICAS`) for Thuluth.
 
 ## Architecture & Invariants
 

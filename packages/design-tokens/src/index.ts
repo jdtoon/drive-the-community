@@ -57,6 +57,10 @@ export const GLOBE_TOKENS = {
   coastlineStroke: "rgba(201, 215, 236, 0.35)",
   twilightBandCore: "rgba(221, 160, 130, 0.30)",
   twilightBandEdge: "rgba(221, 160, 130, 0.72)",
+  /** RGB triples for the per-pixel day/night shade. */
+  nightShadeRgb: [2, 4, 12] as const,
+  dayLiftRgb: [201, 215, 236] as const,
+  dawnGlowRgb: [221, 160, 130] as const,
   beaconHalo: "rgba(221, 160, 130, 0.42)",
   cometGlow: "rgba(221, 160, 130, 0.48)",
   reticleCornerColor: "rgba(221, 160, 130, 0.55)",

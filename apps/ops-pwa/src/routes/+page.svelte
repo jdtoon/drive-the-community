@@ -87,7 +87,7 @@ const activeSession = $derived(viewState.kind === "ok" ? viewState.session : nul
 </script>
 
 <svelte:head>
-  <title>Final Third Ops · Guardian Console</title>
+  <title>Thuluth Ops · Guardian Console</title>
 </svelte:head>
 
 <OpsShell

@@ -6,7 +6,7 @@ const read = (rel: string): string => readFileSync(new URL(`../${rel}`, import.m
 describe("public-pwa shell", () => {
   it("has an installable manifest", () => {
     const m = JSON.parse(read("static/manifest.webmanifest")) as Record<string, unknown>;
-    expect(m.name).toBe("The Final Third");
+    expect(m.name).toBe("Thuluth");
     expect(m.display).toBe("standalone");
     expect(m.scope).toBe("/");
   });

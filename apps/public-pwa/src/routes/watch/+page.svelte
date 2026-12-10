@@ -226,7 +226,7 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
 </script>
 
 <svelte:head>
-  <title>Night Watch Ameen Deck — The Final Third</title>
+  <title>Night Watch Ameen Deck — Thuluth</title>
 </svelte:head>
 
 <section class="watch-page" aria-label="Night Watch Single-Card Ameen Deck">
@@ -285,7 +285,7 @@ async function handleFlagSubmit(reason: FlagReason): Promise<void> {
         <Badge tone="qiyam" mono>ALL CAUGHT UP</Badge>
         <h1 class="state-title">You have prayed through every active card in this watch.</h1>
         <p class="state-copy">
-          Sit in Quiet Qiyam or return a little later as new duas rise into the Final Third.
+          Sit in Quiet Qiyam or return a little later as new duas arrive.
         </p>
         <div class="state-actions">
           <a class="primary-link" href="/qiyam">Enter Quiet Qiyam</a>

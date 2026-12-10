@@ -1,7 +1,6 @@
 <script module lang="ts">
+import type { CenterPoint, GlobeArcEvent, GlobeBeacon } from "@final-third/globe";
 import type { CuratedCity } from "@final-third/solar-math";
-import type { CenterPoint } from "./projection.js";
-import type { GlobeArcEvent, GlobeBeacon } from "./renderer.js";
 
 export interface CelestialGlobeProps {
   beacons?: readonly GlobeBeacon[];
@@ -20,24 +19,24 @@ export interface CelestialGlobeProps {
 </script>
 
 <script lang="ts">
-import { computeActiveFinalThirdBand, guessCityFromTimezone } from "@final-third/solar-math";
-import { onMount, untrack } from "svelte";
-import {
-  type GlobeView,
-  clampLat,
-  dragCenter,
-  hitTest,
-  interpolateCenter,
-  normalizeLon,
-  projectPoint,
-  shortestLonDelta,
-} from "./projection.js";
 import {
   BEACON_MIN_Z,
+  clampLat,
+  createNightShadeLayer,
+  dragCenter,
   type GlobePalette,
+  type GlobeView,
+  hitTest,
+  interpolateCenter,
+  type NightShadeLayer,
+  normalizeLon,
+  projectPoint,
   renderGlobeFrame,
   resolveGlobePalette,
-} from "./renderer.js";
+  shortestLonDelta,
+} from "@final-third/globe";
+import { computeActiveFinalThirdBand, guessCityFromTimezone } from "@final-third/solar-math";
+import { onMount, untrack } from "svelte";
 
 const MAKKAH_COORDS: CenterPoint = { lon: 39.8262, lat: 21.4225 };
 const MAX_TRANSIENT_ARCS = 24;
@@ -109,12 +108,13 @@ const tooltipPosition = $derived.by(() => {
 });
 
 const canvasAriaLabel = $derived(
-  `3D Celestial Globe centered at ${Math.round(center.lat)} degrees latitude, ${Math.round(center.lon)} degrees longitude. ${activeCitiesCount} active cities in night watch. Use arrow keys to rotate, Home to jump to Final Third band, Escape to clear selection.`,
+  `3D Celestial Globe centered at ${Math.round(center.lat)} degrees latitude, ${Math.round(center.lon)} degrees longitude. ${activeCitiesCount} active cities in night watch. Use arrow keys to rotate, Home to jump to the last third of the night, Escape to clear selection.`,
 );
 
 let canvasEl: HTMLCanvasElement | null = $state(null);
 let stageEl: HTMLDivElement | null = $state(null);
 let palette: GlobePalette = resolveGlobePalette(null);
+let shadeLayer: NightShadeLayer | null = null;
 
 let dragging = false;
 let activePointerId: number | null = null;
@@ -160,6 +160,7 @@ function drawFrame(elapsedMs: number): void {
       hoveredBeaconId,
     },
     palette,
+    shadeLayer,
   );
 }
 
@@ -263,7 +264,7 @@ export function pushArc(arcEvent: GlobeArcEvent): void {
 
 function jumpToBand(): void {
   flyTo(band.centerLon, 18);
-  liveAnnouncement = `Centered on Final Third band at ${Math.round(band.centerLon)} degrees longitude`;
+  liveAnnouncement = `Centered on the last third of the night at ${Math.round(band.centerLon)} degrees longitude`;
 }
 
 function centerOnUserCity(): void {
@@ -415,6 +416,7 @@ $effect(() => {
 
 onMount(() => {
   if (canvasEl !== null) palette = resolveGlobePalette(canvasEl);
+  shadeLayer = createNightShadeLayer();
 
   const updateDocReducedMotion = () => {
     docReducedMotion = Boolean(
@@ -521,7 +523,7 @@ onMount(() => {
 
   <div class="globe-presets" role="group" aria-label="Globe camera presets">
     <button type="button" class="globe-preset-btn" onclick={jumpToBand}>
-      Jump to Final Third Band
+      Last third of the night
     </button>
     <button type="button" class="globe-preset-btn" onclick={centerOnUserCity}>
       Center My City
@@ -530,7 +532,7 @@ onMount(() => {
   </div>
 
   <p class="globe-sr-summary" aria-live="polite">
-    Last-Third band centered near {Math.round(band.centerLon)}° longitude · {activeCitiesCount}
+    Last third of the night centered near {Math.round(band.centerLon)}° longitude · {activeCitiesCount}
     active cities {#if liveAnnouncement}· {liveAnnouncement}{/if}
   </p>
 </div>

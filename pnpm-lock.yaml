@@ -29,6 +29,12 @@ importers:
       '@final-third/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@final-third/globe':
+        specifier: workspace:*
+        version: link:../../packages/globe
+      '@final-third/solar-math':
+        specifier: workspace:*
+        version: link:../../packages/solar-math
     devDependencies:
       vite:
         specifier: 8.4.1
@@ -70,6 +76,9 @@ importers:
       '@final-third/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@final-third/globe':
+        specifier: workspace:*
+        version: link:../../packages/globe
       '@final-third/rpc-types':
         specifier: workspace:*
         version: link:../../packages/rpc-types
@@ -121,6 +130,15 @@ importers:
       '@final-third/shard-router':
         specifier: workspace:*
         version: link:../shard-router
+
+  packages/globe:
+    dependencies:
+      '@final-third/design-tokens':
+        specifier: workspace:*
+        version: link:../design-tokens
+      '@final-third/solar-math':
+        specifier: workspace:*
+        version: link:../solar-math
 
   packages/rpc-types:
     dependencies:

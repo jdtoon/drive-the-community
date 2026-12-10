@@ -78,7 +78,7 @@ function launchComet(): void {
   globe?.pushArc({
     kind: "dua",
     from,
-    to: { lat: 18, lon: band.centerLon, label: "the Final Third" },
+    to: { lat: 18, lon: band.centerLon, label: "the last third of the night" },
   });
 }
 
@@ -90,7 +90,7 @@ function reset(): void {
 </script>
 
 <svelte:head>
-  <title>Private Dua Composer — The Final Third</title>
+  <title>Private Dua Composer — Thuluth</title>
 </svelte:head>
 
 <section class="composer" aria-label="Private Dua Composer">

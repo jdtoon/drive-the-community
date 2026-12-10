@@ -1,7 +1,7 @@
 {
-  "name": "Final Third Ops",
-  "short_name": "FT Ops",
-  "description": "Private guardian console for The Final Third.",
+  "name": "Thuluth Ops",
+  "short_name": "Thuluth Ops",
+  "description": "Private guardian console for Thuluth.",
   "id": "/ops",
   "start_url": "/",
   "scope": "/",

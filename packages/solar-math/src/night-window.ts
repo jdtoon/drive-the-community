@@ -163,6 +163,8 @@ export function computeActiveFinalThirdBand(now: Date, fajrAngle?: number): Acti
   return {
     centerLon: refPoint.centerLon,
     halfWidthDeg: refDeltaLon / 2,
+    subsolarLon: normalizeLon(lonNoon),
+    subsolarLat: declRad * RAD_TO_DEG,
     meridianCurve,
   };
 }

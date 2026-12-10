@@ -26,8 +26,8 @@ describe("ops-pwa isolation", () => {
   ) as Record<string, string>;
 
   it("has a manifest distinct from public-pwa", () => {
-    expect(manifest.name).toBe("Final Third Ops");
-    expect(publicManifest.name).toBe("The Final Third");
+    expect(manifest.name).toBe("Thuluth Ops");
+    expect(publicManifest.name).toBe("Thuluth");
     expect(manifest.id).not.toBe(publicManifest.id);
   });
 

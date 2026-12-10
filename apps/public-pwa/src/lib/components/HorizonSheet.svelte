@@ -95,7 +95,7 @@ const isNightOrPreview = $derived(mode === "night" || mode === "preview");
         <span class="eyebrow">
           {mode === "preview" ? "PREVIEW 3 AM WATCH" : "LOCAL NIGHT WATCH"}
         </span>
-        <h2 class="horizon-title">Your city is inside the Final Third.</h2>
+        <h2 class="horizon-title">Your city is in the last third of the night.</h2>
         <p class="horizon-desc">
           Your anonymous beacon is softly lit in {city.name} ({localWindow}). Say Ameen for fellow
           believers across the night band or sit in Quiet Qiyam.

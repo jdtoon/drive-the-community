@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@final-third/design-tokens": "workspace:*",
+    "@final-third/globe": "workspace:*",
     "@final-third/rpc-types": "workspace:*",
     "@final-third/solar-math": "workspace:*",
     "@final-third/ui": "workspace:*",

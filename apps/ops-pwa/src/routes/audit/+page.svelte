@@ -238,7 +238,7 @@ const isAuditor = $derived(session?.role === "auditor");
 </script>
 
 <svelte:head>
-  <title>Guardrail Telemetry &amp; Audit · Final Third Ops</title>
+  <title>Guardrail Telemetry &amp; Audit · Thuluth Ops</title>
 </svelte:head>
 
 <OpsShell

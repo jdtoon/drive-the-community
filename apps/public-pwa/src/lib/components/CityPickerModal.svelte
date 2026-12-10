@@ -40,7 +40,7 @@ function handleClose(): void {
 <ModalDialog
   {open}
   title="Choose Your Coarse City"
-  description="Used only to calculate tonight's Final Third solar window and regional band. Zero GPS or exact location."
+  description="Used only to calculate tonight's last third of the night and regional band. Zero GPS or exact location."
   onclose={handleClose}
 >
   <div class="city-picker">

@@ -59,7 +59,7 @@ let wsState = $state<NightStreamConnectionState>("connecting");
 let snapshot = $state<GlobePresenceSnapshot | null>(null);
 let recentArcs = $state<readonly GlobeRecentArc[]>([]);
 let whisperText = $state<string>(
-  "Drag globe or use arrow keys to explore active cities in tonight's Final Third.",
+  "Drag globe or use arrow keys to explore active cities in the last third of the night.",
 );
 
 let globe: ReturnType<typeof CelestialGlobe> | undefined = $state(undefined);
@@ -210,7 +210,7 @@ function handleDownloadIcs(): void {
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 1000);
-  whisperText = `Saved tonight's Final Third calendar reminder (${payload.filename}).`;
+  whisperText = `Saved tonight's Thuluth calendar reminder (${payload.filename}).`;
 }
 
 async function hydrateSnapshot(): Promise<void> {
@@ -321,7 +321,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>The Final Third — Global Night Watch</title>
+  <title>Thuluth — Global Night Watch</title>
 </svelte:head>
 
 <section class="home-grid" aria-label="Celestial Globe and Local Horizon">

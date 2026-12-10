@@ -11,7 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@final-third/design-tokens": "workspace:*"
+    "@final-third/design-tokens": "workspace:*",
+    "@final-third/globe": "workspace:*",
+    "@final-third/solar-math": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.1"

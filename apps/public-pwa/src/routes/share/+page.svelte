@@ -113,7 +113,7 @@ async function handleNativeShare(): Promise<void> {
       navigator.canShare({ files: [file] })
     ) {
       await navigator.share({
-        title: "The Final Third — Night Milestone",
+        title: "Thuluth — Night Milestone",
         text: "Awake in the quiet third of the night. Zero accounts, zero dua text.",
         files: [file],
       });
@@ -146,7 +146,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Zero-PII Night Card — The Final Third</title>
+  <title>Zero-PII Night Card — Thuluth</title>
 </svelte:head>
 
 <div class="share-layout">
@@ -173,7 +173,7 @@ onMount(() => {
         <h1 class="share-title">Share Night Card</h1>
         <p class="share-copy">
           Zero dua text · Zero identity · Built on-device. Only your coarse city horizon, local
-          Final Third window, and aggregate Ameen milestone are rendered onto this 9:16 story PNG.
+          last third of the night, and aggregate Ameen milestone are rendered onto this 9:16 story PNG.
         </p>
 
         <div class="share-actions">

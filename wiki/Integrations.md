@@ -1,6 +1,6 @@
 # Explicit External Integrations Matrix
 
-Every external integration in **The Final Third** is **strictly optional**, **read-only**, **zero-login**, cached on Cloudflare R2, and paired with a bundled offline fallback so nothing can ever break the core Night Watch experience or judge demo.
+Every external integration in **Thuluth** is **strictly optional**, **read-only**, **zero-login**, cached on Cloudflare R2, and paired with a bundled offline fallback so nothing can ever break the core Night Watch experience or judge demo.
 
 | Integration / Perk | Classification | Exact Purpose | User Login? | Failure / Offline Fallback |
 |---|---|---|---|---|
