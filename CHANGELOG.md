@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- **Copy and design:** simplified the launch site and public app to plain wording and one short line per screen.
 - **Name:** the product is now called **Thuluth**, with "The last third of the night" as its motto. Worker URLs and package names are unchanged.
 - **Globe:** replaced the hard-edged north-south band with a real night shadow and a soft pre-dawn glow over the last third of the night. The app and launch site now share one globe (`packages/globe`), so the launch site gains continents and correct timing.
 
