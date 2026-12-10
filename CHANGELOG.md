@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-10
+
+### Changed
+- **Launch Site Substance (`apps/launch-site`):** Kept the restrained Thuluth aesthetic while adding clear, plain-language explanation of what Thuluth does ("How a night unfolds": Make dua, Say Ameen, Sit in Qiyam) and its three privacy & care commitments (No accounts ever, Protected with adab, Real human care).
+- **Public Repository Audit:** Verified zero leaked secrets, tokens, keys, `.env` files, or unredacted user PII across all tracked files and Git history after opening `jdtoon/drive-the-community` publicly for BuildGood judging.
+
 ## [1.0.1] - 2026-12-10
 
 ### Summary

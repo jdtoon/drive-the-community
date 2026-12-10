@@ -3,7 +3,7 @@
 *The last third of the night*
 
 > **BuildGood — Ramadan Global Buildathon (7–13 Dec 2026) · Social Good Track**  
-> **Version:** `v1.0.1` · **Submission Freeze Deadline:** Monday 14 Dec 2026, 06:59 Johannesburg time (Sunday 13 Dec, 11:59 PM EST)
+> **Version:** `v1.0.2` · **Submission Freeze Deadline:** Monday 14 Dec 2026, 06:59 Johannesburg time (Sunday 13 Dec, 11:59 PM EST)
 
 **Thuluth** is a private, 100% accountless global Night Watch for the Last Third of the Night (*Thuluth al-Layl*). Watch the last third of the night sweep westward across a custom interactive 3D world globe, send an anonymous dua straight into the part of the world praying right now, receive live *Ameen* light arcs across continents, and protect your own quiet Qiyam without social-media noise.
 
@@ -80,6 +80,6 @@ pnpm release:version <ver>   # Atomic SemVer bump across all workspace manifests
 - **Direct Judge Preview 3 AM Watch (Zero DB Writes):** https://final-third-public-pwa.drivethecommunity.workers.dev/?preview=3am
 - **Ops PWA (Cloudflare Access Gated) & Read-Only Judge Showcase:** https://final-third-ops-pwa.drivethecommunity.workers.dev/showcase (`302` Cloudflare Access gate + `Cache-Control: no-store`; unauthenticated `/ops/api/queue` returns `401`; read-only auditor showcase documented in [docs/evidence/M4/proof.md](./docs/evidence/M4/proof.md))
 - **Demo Video (≤4 min, Approved Option 2 — `3m 29s` / `209.13s`, `1920×1080`, `Christopher` + `Hamdan`):** Verified in [docs/evidence/V5/proof.md](./docs/evidence/V5/proof.md) *(YouTube Unlisted URL populated upon owner upload to BuildGood portal)*
-- **Frozen Release Tag:** `v1.0.1` (superseding `v1.0.0` with `P6` night-shadow globe, `D4` copy declutter, and `V5` proof; see [GitHub Releases](https://github.com/jdtoon/drive-the-community/releases) & [wiki/Runbooks/Submission-Freeze.md](./wiki/Runbooks/Submission-Freeze.md))
+- **Frozen Release Tag:** `v1.0.2` (superseding `v1.0.1` with substantive plain-language Launch Site explanation & public-repo audit; see [GitHub Releases](https://github.com/jdtoon/drive-the-community/releases) & [wiki/Runbooks/Submission-Freeze.md](./wiki/Runbooks/Submission-Freeze.md))
 - **Cloudflare Account (Pinned):** `Drivethecommunity@junaidd.com's Account` (`5732073e8e2929e69b8ee7b47b5734fb`)
-- **Freeze / Unfreeze Procedure:** Do not merge to `main` or run **Promote Production** after `v1.0.1` until BuildGood winners are announced. Resume normal trunk development afterward by bumping to `1.1.0-dev`.
+- **Freeze / Unfreeze Procedure:** Do not merge to `main` or run **Promote Production** after `v1.0.2` until BuildGood winners are announced. Resume normal trunk development afterward by bumping to `1.1.0-dev`.
