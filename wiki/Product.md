@@ -1,4 +1,4 @@
-# Product Specification — The Final Third (*Thuluth · ثلث*)
+# Product Specification — Thuluth (*ثلث*)
 
 > **UX Spec Status:** **LOCKED** in Issue [`D2`](https://github.com/jdtoon/drive-the-community/issues/8)  
 > **Visual Identity:** Direction B — *Obsidian Moonstone & Dawn Copper* ([Design-Direction.md](./Design-Direction.md))  
@@ -10,7 +10,7 @@
 
 In the final third of every night (*Thuluth al-Layl*, the last third between Maghrib and Fajr), Muslims wake quietly for Tahajjud and heartfelt dua. Yet waking up at 3 AM feels solitary — and millions carry heavy burdens alone during the day.
 
-**The Final Third** connects the two halves of the Earth in real time:
+**Thuluth** connects the two halves of the Earth in real time:
 - **Daytime senders (and 2 PM hackathon judges):** See where it is currently the Last Third of the Night on a live rotating **3D celestial world globe**, send an anonymous dua straight into that active night band, schedule tonight's local window (`.ics`), or enter a clearly badged **Preview 3 AM Watch**.
 - **3 AM Night Watchers:** Light up their coarse city anonymously on the globe, pray through a calm **one-card-at-a-time Ameen deck** (zero feeds, zero comments, zero usernames), send live **Ameen light arcs** back across continents (*"And for you the same"*), and enter **Quiet Qiyam Mode**.
 
@@ -31,7 +31,7 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
 ## 3. Complete 9-Screen Surface Map
 
 ### Public PWA (`apps/public-pwa`)
-1. **01 · Live 3D Globe (Daytime Mode):** Draggable 3D sphere, curved Dawn Copper Final Third band, pulsing city beacons, great-circle Dua/Ameen comet arcs, tonight's local window + `.ics`, CTA to send dua or Preview 3 AM Watch.
+1. **01 · Live 3D Globe (Daytime Mode):** Draggable 3D sphere, curved Dawn Copper night-shadow and pre-dawn glow, pulsing city beacons, great-circle Dua/Ameen comet arcs, tonight's local window + `.ics`, CTA to send dua or Preview 3 AM Watch.
 2. **02 · Live 3D Globe (3 AM Local Night Mode):** Centers on user's meridian inside the golden band, subtle Fajr remaining pill (`FAJR IN HH:MM · YOUR BAND IS LIVE`), quiet presence confirmation, CTAs to Night Watch, Quiet Qiyam, & My Receipts.
 3. **03 · Private Dua Composer + AI Adab Guardian:** Category chips (*Healing, Family, Guidance, Grief, Gratitude, Ummah, Quiet Struggle*), `<= 180` chars, coarse city selector + `"Somewhere on Earth"`, and all sub-states: *Compose*, *Submitting*, *Approved + Private Receipt*, *Soft-Rejected Rewrite*, *Borderline Hold Notice*, *Crisis Care Sanctuary*, and *Offline Blocked*.
 4. **04 · Night Watch Single-Card Ameen Deck:** Single calm card (zero feeds), tactile *Say Ameen* button, idempotent per device, globe arc + *"And for you the same · وَلَكَ بِمِثْلٍ"* whisper, discreet `⚑ Flag` modal, and *All Caught Up* state.
@@ -58,21 +58,21 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
 ## 5. Exact Component Hierarchy (All 9 Screens)
 
 ### `01 · Live 3D Globe (Daytime Mode)`
-- `AppTopbar`: Brand lockup (`The Final Third` + `ثلث`) · Time preview/context badge (`DAYTIME WATCH`)
-- `GlobeStage`: Live status pill (`FINAL THIRD NOW · MAKKAH & CAIRO`) · Orthographic `<canvas>` 3D sphere · Whisper hint (`Drag globe to explore · 418 lights awake across 19 cities`)
+- `AppTopbar`: Brand lockup (`Thuluth` + `ثلث`) · Time preview/context badge (`DAYTIME WATCH`)
+- `GlobeStage`: Live status pill (`LAST THIRD NOW · MAKKAH & CAIRO`) · Orthographic `<canvas>` 3D sphere · Whisper hint (`Drag globe to explore · 418 lights awake across 19 cities`)
 - `HorizonSheet` (with 4 Dawn Copper reticle corners): Eyebrow (`TONIGHT IN <CITY>`) + Mono time pill (`02:34 – 04:51`) · Editorial headline (`Prayers are rising in the quiet dark right now.`) · Supporting copy · `CTAStack` (`Send a Private Dua` primary, `Preview 3 AM Watch` secondary, `+ Save .ics` ghost)
 
 ### `02 · Live 3D Globe (3 AM Local Night Mode)`
 - `AppTopbar`: Brand lockup · Local meridian pill (`03:12 LOCAL`)
 - `GlobeStage`: Live status pill (`FAJR IN 01:38 · YOUR BAND IS LIVE`) · `<canvas>` centered on user's meridian inside the Dawn Copper ribbon · Quiet beacon confirmation (`Your anonymous beacon is softly lit`)
-- `HorizonSheet`: Eyebrow (`LOCAL NIGHT WATCH`) · Headline (`Your city is inside the Final Third.`) · Supporting copy · `CTAStack` (`Enter Night Watch` primary, `Quiet Qiyam` secondary, `My Receipts` ghost)
+- `HorizonSheet`: Eyebrow (`LOCAL NIGHT WATCH`) · Headline (`Your city is in the last third of the night.`) · Supporting copy · `CTAStack` (`Enter Night Watch` primary, `Quiet Qiyam` secondary, `My Receipts` ghost)
 
 ### `03 · Private Dua Composer + AI Adab Guardian`
 - `AppTopbar`: `← Back` (`44px` hit target) · `PRIVATE DUA COMPOSER` · `AI ADAB` pill
 - `ComposerCard` (state-switched body):
   - *Compose*: 7-chip category selector (`Healing`, `Family`, `Guidance`, `Grief`, `Gratitude`, `Ummah`, `Quiet Struggle`) · `<textarea maxlength="180">` · Meta row (`◌ <City> / Somewhere on Earth` selector + `N left` mono counter) · Privacy line (*"Zero accounts · Coarse city only · Auto-expires in 48h"*) · Primary CTA (`Send Into the Night`)
   - *Submitting*: `aria-busy="true"` card with calm spinner-free progress bar & disabled submit (`Guardian checking gently…`)
-  - *Approved*: Celadon badge (`✓ AI ADAB PASSED · LIVE IN FINAL THIRD`) · Confirmation copy · `ReceiptBox` (masked `thl_<shard>_••••<tail>`, copy button `44px`, *"Stored locally (SHA-256 hashed on server). Hard-delete anytime."*) · Dual CTA (`View My Receipts`, `Watch Arc`)
+  - *Approved*: Celadon badge (`✓ AI ADAB PASSED · LIVE IN THE LAST THIRD`) · Confirmation copy · `ReceiptBox` (masked `thl_<shard>_••••<tail>`, copy button `44px`, *"Stored locally (SHA-256 hashed on server). Hard-delete anytime."*) · Dual CTA (`View My Receipts`, `Watch Arc`)
   - *Soft-Rejected*: Amber badge (`ADAB GUIDANCE · NOTHING SAVED`) · Exact reason guidance card · Preserved editable draft preview · Primary CTA (`Edit Gently & Retry`)
   - *Borderline Hold*: Neutral moonstone badge (`GUARDIAN REVIEW · HELD PRIVATELY`) · Explanation copy · Private receipt preview · CTA (`View My Receipts`)
   - *Crisis Care Sanctuary*: Quiet Rose badge (`CARE SANCTUARY · KEPT PRIVATE`) · Reassurance copy (*"Your words were kept completely private and were not posted or stored"*) · Helpline table (`SADAG 24h`, `988`, `UK NHS 111 / Samaritans`, `findahelpline.com`) · Primary CTA (`Sit in Quiet Qiyam`)
@@ -191,7 +191,7 @@ In the final third of every night (*Thuluth al-Layl*, the last third between Mag
    - Opening a modal moves focus to the first interactive element inside the dialog (`role="dialog"`, `aria-modal="true"`, `aria-labelledby`), traps `Tab` / `Shift+Tab` inside the modal, closes cleanly on `Escape`, and restores focus to the triggering button.
 4. **`aria-live="polite"` Announcements:**
    - **Globe (`01`/`02`):** Announces band status changes and launched Dua/Ameen comet arcs (`"Comet arc rising toward Makkah & Cairo"`).
-   - **Composer (`03`):** Announces AI Adab verdict transitions (`"Dua approved and live in the Final Third"`, `"Adab guidance: nothing saved"`, `"Care Sanctuary opened privately"`).
+   - **Composer (`03`):** Announces AI Adab verdict transitions (`"Dua approved and live in the last third of the night"`, `"Adab guidance: nothing saved"`, `"Care Sanctuary opened privately"`).
    - **Ameen Deck (`04`):** Announces *"Ameen sent — And for you the same"* and deck card transitions (`"Showing card 2 of 3"`).
    - **Receipts (`05`) & Share (`07`):** Announces live Ameen increments, token copy, permanent deletion, and PNG export completion.
    - **Ops (`08`/`09`):** Announces moderation resolution (`"Audit event recorded — item resolved"`) and shard control updates.

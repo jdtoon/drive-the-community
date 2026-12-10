@@ -21,6 +21,10 @@ export interface ActiveBandPoint {
 export interface ActiveBandGeometry {
   readonly centerLon: number;
   readonly halfWidthDeg: number;
+  /** Longitude where the sun is directly overhead. */
+  readonly subsolarLon: number;
+  /** Latitude where the sun is directly overhead. */
+  readonly subsolarLat: number;
   readonly meridianCurve: readonly ActiveBandPoint[];
 }
 

@@ -1,6 +1,6 @@
 # AGENTS.md — AI Engineering & Multi-Session Operating Guide
 
-This file defines **how AI agents and humans design, code, verify, hand off, and ship** inside `jdtoon/drive-the-community` (**The Final Third / Thuluth**).
+This file defines **how AI agents and humans design, code, verify, hand off, and ship** inside `jdtoon/drive-the-community` (**Thuluth**).
 
 > **Canonical documentation lives in [wiki/Home.md](./wiki/Home.md).** Update the matching wiki page in the same PR whenever architecture, runtime behavior, UX, or operational controls change.
 

@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_TARGETS = [
+  "packages/globe/src",
   "packages/ui/src",
   "packages/ui/showcase",
   "apps/public-pwa/src",

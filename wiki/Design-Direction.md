@@ -103,7 +103,7 @@ All four fonts are **100% self-hostable as local WOFF2 assets via Fontsource** (
 | Graticule Grid | `rgba(201, 215, 236, 0.11)` | Subtle 30° latitude/longitude lines |
 | Landmass Fill (Day / 3 AM) | `#1A1E29` / `#252B3B` | Low-contrast graphite continents |
 | Coastline Stroke | `rgba(201, 215, 236, 0.35)` | Crisp moonlit-silver landmass silhouettes |
-| Last-Third Twilight Band | Core `rgba(221, 160, 130, 0.30)`, edge lines `rgba(221, 160, 130, 0.72)` | Ethereal pre-dawn rose-copper meridian ribbon |
+| Night shadow & pre-dawn glow | Night `rgb(2, 4, 12)` at 45%, daylight `rgb(201, 215, 236)` at 10%, glow `rgb(221, 160, 130)` up to 31.5% | Real day/night shading; the glow marks the last third of the night, brightens toward Fajr, and has no outlines (`packages/globe/src/night-shade.ts`) |
 | Active City Beacons | Core `#F3D3C3`, halo `rgba(221, 160, 130, 0.42)` | Gentle pulsing pinpoint lights in active cities |
 | Great-Circle Comet Arcs | Stroke `#E9B399`, glow `rgba(221, 160, 130, 0.48)` | Elevated 3D Dua & Ameen arcs across continents |
 

@@ -1,18 +1,16 @@
 import { DIRECTION_B_PALETTE, GLOBE_TOKENS } from "@final-third/design-tokens";
-import type { ActiveBandGeometry, ActiveBandPoint } from "@final-third/solar-math";
+import type { ActiveBandGeometry } from "@final-third/solar-math";
 import { drawSphereShading, drawStarfield } from "./atmosphere.js";
 import { LANDMASS_POLYGONS } from "./landmasses.js";
 import {
   arcPoint,
-  bandSpanDeg,
   clipPolygonToHemisphere,
   type GeoPoint,
   type GlobeView,
-  normalizeLon,
   type ProjectedPoint,
   projectPoint,
-  shortestLonDelta,
 } from "./projection.js";
+import type { NightShadeLayer } from "./shade-layer.js";
 
 export interface GlobeBeacon {
   readonly id: string;
@@ -45,8 +43,6 @@ export interface GlobePalette {
   readonly landDay: string;
   readonly landNight: string;
   readonly coastlineStroke: string;
-  readonly twilightCore: string;
-  readonly twilightEdge: string;
   readonly beaconCore: string;
   readonly beaconHalo: string;
   readonly beaconInactive: string;
@@ -93,8 +89,6 @@ export function resolveGlobePalette(element: Element | null): GlobePalette {
     landDay: readCssVar(styles, "--globe-land-day", GLOBE_TOKENS.landDay),
     landNight: readCssVar(styles, "--globe-land-night", GLOBE_TOKENS.landNight),
     coastlineStroke: readCssVar(styles, "--globe-coastline", GLOBE_TOKENS.coastlineStroke),
-    twilightCore: readCssVar(styles, "--globe-twilight-core", GLOBE_TOKENS.twilightBandCore),
-    twilightEdge: readCssVar(styles, "--globe-twilight-edge", GLOBE_TOKENS.twilightBandEdge),
     beaconCore: readCssVar(styles, "--globe-beacon-core", GLOBE_TOKENS.beaconCore),
     beaconHalo: readCssVar(styles, "--globe-beacon-halo", GLOBE_TOKENS.beaconHalo),
     beaconInactive: readCssVar(styles, "--globe-reticle-ring", GLOBE_TOKENS.outerReticleRing),
@@ -243,152 +237,6 @@ function drawLandmasses(
   ctx.restore();
 }
 
-function fillBandRun(
-  ctx: CanvasRenderingContext2D,
-  rows: readonly { readonly p0: ProjectedPoint; readonly p1: ProjectedPoint }[],
-): void {
-  if (rows.length < 2) return;
-  const first = rows[0];
-  if (first === undefined) return;
-  ctx.beginPath();
-  ctx.moveTo(first.p0.x, first.p0.y);
-  for (let i = 1; i < rows.length; i += 1) {
-    const row = rows[i];
-    if (row !== undefined) ctx.lineTo(row.p0.x, row.p0.y);
-  }
-  for (let i = rows.length - 1; i >= 0; i -= 1) {
-    const row = rows[i];
-    if (row !== undefined) ctx.lineTo(row.p1.x, row.p1.y);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-
-function isSharpPolarReversal(delta: number, prevDelta: number | null): boolean {
-  return (
-    prevDelta !== null &&
-    Math.abs(delta) > 8 &&
-    ((delta > 0 && prevDelta < 0) || (delta < 0 && prevDelta > 0))
-  );
-}
-
-function extendBandBranch(
-  sorted: readonly ActiveBandPoint[],
-  eqIdx: number,
-  step: -1 | 1,
-): ActiveBandPoint[] {
-  const eqPoint = sorted[eqIdx];
-  if (eqPoint === undefined) return [];
-  const branch: ActiveBandPoint[] = [];
-  let prev = eqPoint;
-  let prevWestDelta: number | null = null;
-  let prevEastDelta: number | null = null;
-
-  for (let i = eqIdx + step; i >= 0 && i < sorted.length; i += step) {
-    const curr = sorted[i];
-    if (curr === undefined) continue;
-    const westDelta = shortestLonDelta(prev.westLon, curr.westLon);
-    const eastDelta = shortestLonDelta(prev.eastLon, curr.eastLon);
-    if (
-      Math.abs(curr.lat) >= 45 &&
-      (isSharpPolarReversal(westDelta, prevWestDelta) ||
-        isSharpPolarReversal(eastDelta, prevEastDelta))
-    ) {
-      break;
-    }
-    branch.push(curr);
-    prev = curr;
-    prevWestDelta = westDelta;
-    prevEastDelta = eastDelta;
-  }
-  return branch;
-}
-
-function trimPolarFallbackCurve(meridianCurve: readonly ActiveBandPoint[]): ActiveBandPoint[] {
-  const sorted = [...meridianCurve].sort((a, b) => a.lat - b.lat);
-  if (sorted.length < 2) return sorted;
-
-  let eqIdx = 0;
-  let minAbsLat = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < sorted.length; i += 1) {
-    const pt = sorted[i];
-    if (pt !== undefined && Math.abs(pt.lat) < minAbsLat) {
-      minAbsLat = Math.abs(pt.lat);
-      eqIdx = i;
-    }
-  }
-
-  const eqPoint = sorted[eqIdx];
-  if (eqPoint === undefined) return sorted;
-  const south = extendBandBranch(sorted, eqIdx, -1).reverse();
-  const north = extendBandBranch(sorted, eqIdx, 1);
-  return [...south, eqPoint, ...north];
-}
-
-function drawTwilightBand(
-  ctx: CanvasRenderingContext2D,
-  state: GlobeRenderState,
-  palette: GlobePalette,
-): void {
-  const curve = trimPolarFallbackCurve(state.band.meridianCurve);
-  if (curve.length < 2) return;
-
-  ctx.save();
-  ctx.fillStyle = palette.twilightCore;
-
-  const ribbons: readonly (readonly [number, number, number])[] = [
-    [0, 1, 0.22],
-    [0.14, 0.86, 0.24],
-    [0.28, 0.72, 0.26],
-    [0.4, 0.6, 0.24],
-  ];
-  const alphaScale = state.nightMode ? 1.15 : 0.95;
-
-  for (const [f0, f1, baseAlpha] of ribbons) {
-    ctx.globalAlpha = baseAlpha * alphaScale;
-
-    let run: { readonly p0: ProjectedPoint; readonly p1: ProjectedPoint }[] = [];
-    for (const pt of curve) {
-      const span = bandSpanDeg(pt.westLon, pt.eastLon);
-      const lon0 = normalizeLon(pt.westLon + f0 * span);
-      const lon1 = normalizeLon(pt.westLon + f1 * span);
-      const p0 = projectPoint(pt.lat, lon0, state.view);
-      const p1 = projectPoint(pt.lat, lon1, state.view);
-      if (p0.z > -0.05 || p1.z > -0.05) {
-        run.push({ p0, p1 });
-      } else if (run.length > 0) {
-        fillBandRun(ctx, run);
-        run = [];
-      }
-    }
-    fillBandRun(ctx, run);
-  }
-
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = palette.twilightEdge;
-  ctx.lineWidth = 1.1;
-
-  for (const edge of ["westLon", "eastLon"] as const) {
-    ctx.beginPath();
-    let started = false;
-    for (const pt of curve) {
-      const p = projectPoint(pt.lat, pt[edge], state.view);
-      if (p.z <= 0.02) {
-        started = false;
-        continue;
-      }
-      if (!started) {
-        ctx.moveTo(p.x, p.y);
-        started = true;
-      } else {
-        ctx.lineTo(p.x, p.y);
-      }
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 function drawBeacons(
   ctx: CanvasRenderingContext2D,
   state: GlobeRenderState,
@@ -529,6 +377,7 @@ export function renderGlobeFrame(
   height: number,
   state: GlobeRenderState,
   palette: GlobePalette,
+  shadeLayer: NightShadeLayer | null = null,
 ): void {
   ctx.clearRect(0, 0, width, height);
   const { cx, cy, radius: r } = state.view;
@@ -560,8 +409,8 @@ export function renderGlobeFrame(
 
   drawGraticule(ctx, state.view, palette);
   drawLandmasses(ctx, state, palette);
-  drawTwilightBand(ctx, state, palette);
   drawSphereShading(ctx, state.view);
+  shadeLayer?.draw(ctx, state.view, state.band);
   drawBeacons(ctx, state, palette);
   ctx.restore();
 

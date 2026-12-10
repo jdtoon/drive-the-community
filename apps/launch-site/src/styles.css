@@ -90,6 +90,17 @@ body {
   color: var(--accent);
 }
 
+.brand-motto {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 560px) {
+  .brand-motto {
+    display: none;
+  }
+}
+
 .header-actions {
   display: flex;
   align-items: center;

@@ -1,6 +1,6 @@
 # `@final-third/guardian-service`
 
-Private Cloudflare Worker RPC service (`GuardianService` `WorkerEntrypoint`) providing two-layer submission safety evaluation, moderation queue management, immutable audit logging, and regional circuit-breaker controls for The Final Third / Thuluth.
+Private Cloudflare Worker RPC service (`GuardianService` `WorkerEntrypoint`) providing two-layer submission safety evaluation, moderation queue management, immutable audit logging, and regional circuit-breaker controls for Thuluth.
 
 ## Architecture & Invariants
 

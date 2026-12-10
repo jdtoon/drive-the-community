@@ -243,7 +243,7 @@ const trimmedNoteLen = $derived(reasonNote.trim().length);
 </script>
 
 <svelte:head>
-  <title>Adab Review Inbox · Final Third Ops</title>
+  <title>Adab Review Inbox · Thuluth Ops</title>
 </svelte:head>
 
 <OpsShell

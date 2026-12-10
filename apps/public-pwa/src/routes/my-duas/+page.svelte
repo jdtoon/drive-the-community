@@ -157,7 +157,7 @@ function categoryLabel(category: string): string {
 </script>
 
 <svelte:head>
-  <title>My Private Receipts — The Final Third</title>
+  <title>My Private Receipts — Thuluth</title>
 </svelte:head>
 
 <section class="receipts-page" aria-label="My Private Duas and Receipts">

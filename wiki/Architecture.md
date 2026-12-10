@@ -1,4 +1,4 @@
-# System Architecture — The Final Third
+# System Architecture — Thuluth
 
 Modeled directly on `C:\dev\mysentinel`: capability-oriented Cloudflare Workers, private `WorkerEntrypoint` service-binding RPC, horizontal D1 sharding, regional SQLite Durable Objects, two isolated SvelteKit PWAs, and pure functional TypeScript packages.
 

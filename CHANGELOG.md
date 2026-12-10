@@ -1,15 +1,19 @@
 # Changelog
 
-All notable changes to **The Final Third** (*Thuluth · ثلث*) are documented in this file.
+All notable changes to **Thuluth** (*ثلث*) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Name:** the product is now called **Thuluth**, with "The last third of the night" as its motto. Worker URLs and package names are unchanged.
+- **Globe:** replaced the hard-edged north-south band with a real night shadow and a soft pre-dawn glow over the last third of the night. The app and launch site now share one globe (`packages/globe`), so the launch site gains continents and correct timing.
+
 ## [1.0.0] - 2026-12-10
 
 ### Summary
-First production release of **The Final Third** (*Thuluth · ثلث*) for BuildGood 2026 (Ramadan Global Buildathon · Social Good Track), frozen ahead of the Monday 14 December 2026 06:59 SAST deadline on Cloudflare Account `5732073e8e2929e69b8ee7b47b5734fb`.
+First production release of **Thuluth** (*ثلث*) for BuildGood 2026 (Ramadan Global Buildathon · Social Good Track), frozen ahead of the Monday 14 December 2026 06:59 SAST deadline on Cloudflare Account `5732073e8e2929e69b8ee7b47b5734fb`.
 
 ### Released Capabilities
 - **100% Accountless Public PWA (`apps/public-pwa`):** Interactive 60fps 3D orthographic Celestial World Globe with deterministic starfield, 3D spherical limb shading, real-time curved Last-Third golden twilight meridian band (`@final-third/solar-math`), pulsing coarse-city beacons, elevated Dua/Ameen comet arcs, Daytime & 3 AM Adaptive Horizon Sheets, RFC 5545 `.ics` export, Private Dua Composer with all 4 AI Adab Guardian states, Night Watch single-card Ameen Deck, My Private Duas Drawer (SHA-256 on-device receipt tokens + hard-delete), Quiet Qiyam Companion (live Quran Foundation API verses/audio + Prophetic night duas + optional LaunchGood closing card), Zero-PII 9:16 Share Card, installable offline PWA shell, and isolated Judge Preview Mode (`?preview=3am`).

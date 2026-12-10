@@ -23,11 +23,11 @@ const NAV_ITEMS: readonly { readonly key: PublicNavKey; readonly label: string; 
 <div class="public-frame">
   <header class="public-topbar">
     <div class="public-topbar__inner">
-      <a href="/" class="brand-lockup" aria-label="The Final Third Home">
+      <a href="/" class="brand-lockup" aria-label="Thuluth Home">
         <span class="brand-arabic" lang="ar" dir="rtl">ثلث</span>
         <span class="brand-titles">
-          <span class="brand-name">The Final Third</span>
-          <span class="privacy-line">Zero accounts · Coarse city only</span>
+          <span class="brand-name">Thuluth</span>
+          <span class="privacy-line">The last third of the night</span>
         </span>
       </a>
 

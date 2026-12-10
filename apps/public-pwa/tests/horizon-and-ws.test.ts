@@ -179,7 +179,7 @@ describe("horizon pure domain helpers", () => {
     const window = computeNightWindow(london.lat, london.lon, now);
     const payload = buildCityIcsPayload(london, window, now);
 
-    expect(payload.filename).toBe("final-third-london.ics");
+    expect(payload.filename).toBe("thuluth-london.ics");
     expect(payload.mimeType).toBe("text/calendar;charset=utf-8");
     expect(payload.content).toContain("BEGIN:VCALENDAR\r\n");
     expect(payload.content).toContain("UID:thuluth-london-20261208@finalthird\r\n");

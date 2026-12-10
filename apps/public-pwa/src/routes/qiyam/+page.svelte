@@ -158,7 +158,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Quiet Qiyam Companion — The Final Third</title>
+  <title>Quiet Qiyam Companion — Thuluth</title>
 </svelte:head>
 
 <div class="qiyam-layout">

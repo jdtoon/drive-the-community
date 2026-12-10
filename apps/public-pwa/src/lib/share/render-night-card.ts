@@ -53,7 +53,7 @@ export function sanitizeNightCardInput(input: NightCardInput): SanitizedNightCar
     ameenCount: safeCount,
     citiesLine,
     headline,
-    windowLabel: input.windowLabel.trim().slice(0, 32) || "FINAL THIRD",
+    windowLabel: input.windowLabel.trim().slice(0, 32) || "LAST THIRD OF THE NIGHT",
     fajrLabel: input.fajrCountdownLabel?.trim().slice(0, 32) || "",
     dateLabel: input.dateLabel.trim().slice(0, 32) || "NIGHT WATCH",
   };
@@ -180,7 +180,7 @@ export function renderNightCardToCanvas(
 
   ctx.fillStyle = SHARE_CARD_TOKENS.primaryInk;
   ctx.font = `400 54px ${TYPOGRAPHY_TOKENS.display}`;
-  ctx.fillText("The Final Third", cx, 246);
+  ctx.fillText("Thuluth", cx, 246);
 
   ctx.fillStyle = SHARE_CARD_TOKENS.mutedInk;
   ctx.font = `500 24px ${TYPOGRAPHY_TOKENS.mono}`;

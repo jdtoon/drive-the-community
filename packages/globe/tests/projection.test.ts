@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LANDMASS_POLYGONS, type LandRegion } from "../src/lib/globe/landmasses.js";
+import { LANDMASS_POLYGONS, type LandRegion } from "../src/landmasses.js";
 import {
   arcPoint,
   bandRing,
@@ -21,7 +21,7 @@ import {
   projectToViewSpace,
   shortestLonDelta,
   slerp,
-} from "../src/lib/globe/projection.js";
+} from "../src/projection.js";
 
 const DEFAULT_VIEW: GlobeView = {
   centerLon: 0,
@@ -381,9 +381,7 @@ describe("globe projection & math", () => {
         expect(regions.has(region)).toBe(true);
       }
 
-      const byteSize = readFileSync(
-        new URL("../src/lib/globe/landmasses.ts", import.meta.url),
-      ).byteLength;
+      const byteSize = readFileSync(new URL("../src/landmasses.ts", import.meta.url)).byteLength;
       expect(byteSize).toBeGreaterThanOrEqual(10_000);
       expect(byteSize).toBeLessThanOrEqual(30_000);
     });

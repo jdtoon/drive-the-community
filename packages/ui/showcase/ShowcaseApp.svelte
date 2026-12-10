@@ -55,7 +55,7 @@ function triggerLoadingDemo() {
     <div class="showcase-brand">
       <span class="showcase-eyebrow">DIRECTION B · D3 DESIGN SYSTEM</span>
       <div class="showcase-lockup">
-        <h1 class="showcase-title">The Final Third</h1>
+        <h1 class="showcase-title">Thuluth</h1>
         <span class="showcase-arabic" lang="ar" dir="rtl">ثلث</span>
       </div>
       <p class="showcase-subtitle">
@@ -204,7 +204,7 @@ function triggerLoadingDemo() {
   <BottomSheet
     open={sheetOpen}
     title="Local Night Watch"
-    description="Your city is inside the Final Third. Pray through one quiet card at a time."
+    description="Your city is in the last third of the night. Pray through one quiet card at a time."
     onclose={() => (sheetOpen = false)}
   >
     <p class="card-copy">

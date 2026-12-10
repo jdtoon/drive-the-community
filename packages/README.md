@@ -4,6 +4,7 @@ Pure functional TypeScript libraries shared across Workers and PWAs. Every packa
 
 - `packages/design-tokens` (`D3`) — Locked colour, typography, spacing, motion, and OLED contrast tokens
 - `packages/ui` (`D3`) — Accessible Svelte 5 primitives consuming `@final-third/design-tokens`
+- `packages/globe` (`P1`, `P6`) — Canvas globe shared by `public-pwa` and `launch-site`: projection, landmasses, renderer, night shadow and pre-dawn glow
 - `packages/solar-math` (`E1`) — Pure astronomy: Maghrib/Fajr/Last-Third windows, curved Earth band meridian, `.ics` generator
 - `packages/adab-rules` (`M1`) — Pure deterministic PII/URL/phone/email/spam/crisis rules
 - `packages/shard-router` (`C2`) — Deterministic longitude-to-shard mapping (`emea` | `apac` | `americas`)

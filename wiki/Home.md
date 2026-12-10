@@ -1,6 +1,6 @@
-# The Final Third — Project Wiki
+# Thuluth — Project Wiki
 
-Welcome to the canonical documentation for **The Final Third** (*Thuluth · ثلث*), built for **BuildGood — Ramadan Global Buildathon (7–13 Dec 2026)** in the **Social Good** track.
+Welcome to the canonical documentation for **Thuluth** (*ثلث*), built for **BuildGood — Ramadan Global Buildathon (7–13 Dec 2026)** in the **Social Good** track.
 
 This directory (`wiki/`) is the single source of truth in Git and is automatically mirrored to the private GitHub Wiki on `main` pushes via [scripts/sync-wiki.mjs](../scripts/sync-wiki.mjs) and `.github/workflows/sync-wiki.yml` (`F5`).
 

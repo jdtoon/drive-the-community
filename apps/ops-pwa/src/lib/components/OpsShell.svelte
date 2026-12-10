@@ -18,7 +18,7 @@ let { title, activeNav, session = null, onsignout, children }: Props = $props();
   <header class="ops-topbar">
     <div class="ops-topbar__inner">
       <div class="ops-topbar__identity">
-        <span class="ops-topbar__eyebrow">THE FINAL THIRD · PRIVATE OPS</span>
+        <span class="ops-topbar__eyebrow">THULUTH · PRIVATE OPS</span>
         <h1 class="ops-topbar__title">{title}</h1>
       </div>
 

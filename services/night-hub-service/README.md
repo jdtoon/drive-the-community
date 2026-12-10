@@ -1,6 +1,6 @@
 # `@final-third/night-hub-service`
 
-Private Cloudflare Worker RPC service (`NightHubService` `WorkerEntrypoint`) and regional SQLite Durable Objects (`NightBandHub` instances `hub-emea`, `hub-apac`, `hub-americas`) powering live Night Watch globe presence and anonymized comet arcs for The Final Third / Thuluth.
+Private Cloudflare Worker RPC service (`NightHubService` `WorkerEntrypoint`) and regional SQLite Durable Objects (`NightBandHub` instances `hub-emea`, `hub-apac`, `hub-americas`) powering live Night Watch globe presence and anonymized comet arcs for Thuluth.
 
 ## Architecture & Invariants
 
