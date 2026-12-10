@@ -14,4 +14,4 @@ Partition dua storage horizontally across **3 regional D1 shards** (`emea`, `apa
 
 ## Consistency & Expansion
 - Related writes (dua row + SHA-256 receipt token + idempotent `ameen_receipts` + flag status + soft/hard delete) execute strictly on the dua's pinned shard.
-- Adding a 4th shard (rehearsed in `C5`) assigns only newly created duas to the new shard prefix while existing ID prefixes remain permanently pinned to their original shard — zero data migration required.
+- Adding a 4th shard (verified in `C5` via `packages/shard-router/tests/fourth-shard-expansion.test.ts` and documented in [Cloudflare-Deploy-and-Rollback.md](../Runbooks/Cloudflare-Deploy-and-Rollback.md)) assigns only newly created duas to the new shard prefix while existing ID prefixes remain permanently pinned to their original shard — zero data migration required.
