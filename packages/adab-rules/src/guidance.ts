@@ -6,7 +6,7 @@ const SOFT_REJECT_GUIDANCE: Record<SoftRejectReason, string> = {
   TOO_LONG:
     "Please keep your supplication concise (180 characters or fewer) so it stays clear on the Night Watch card. Nothing was saved.",
   CONTAINS_LINK_OR_HANDLE:
-    "For everyone's safety and quiet focus, links and social handles aren't permitted. Please remove them and try again — nothing was saved.",
+    "For everyone's safety, links and social handles aren't permitted. Please remove them and try again — nothing was saved.",
   CONTAINS_PII:
     "To protect your privacy, please remove phone numbers, email addresses, or financial details before sharing. Nothing was saved.",
   COMMERCIAL_OR_SPAM:
