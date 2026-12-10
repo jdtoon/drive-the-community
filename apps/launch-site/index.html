@@ -76,31 +76,44 @@
     <main id="main">
       <section class="hero">
         <div class="container">
-          <p class="eyebrow">BuildGood 2026 · Social Good Track</p>
-          <h1 class="hero-title">The Last Third of the Night, Shared in Quiet Solidarity</h1>
-          <p class="hero-lead">
-            <strong>The Final Third (Thuluth)</strong> is a private, 100% accountless global Night
-            Watch for <em>Thuluth al-Layl</em>. Watch the real-time golden twilight band sweep
-            westward across an interactive 3D celestial globe, send an anonymous dua straight into
-            the part of the world praying right now, and receive live <em>Ameen</em> light arcs
-            across continents — with zero social-media noise.
-          </p>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">BuildGood 2026 · Social Good Track</p>
+              <h1 class="hero-title">The Last Third of the Night, Shared in Quiet Solidarity</h1>
+              <p class="hero-lead">
+                <strong>The Final Third (Thuluth)</strong> is a private, 100% accountless global
+                Night Watch for <em>Thuluth al-Layl</em>. Watch the real-time golden twilight band
+                sweep westward across an interactive 3D celestial globe, send an anonymous dua
+                straight into the part of the world praying right now, and receive live
+                <em>Ameen</em> light arcs across continents — with zero social-media noise.
+              </p>
 
-          <div class="cta-group">
-            <a
-              class="btn btn-primary"
-              data-cta="public-pwa"
-              href="https://final-third-public-pwa.drivethecommunity.workers.dev/"
-            >
-              Open The Final Third
-            </a>
-            <a
-              class="btn btn-secondary"
-              data-cta="preview-watch"
-              href="https://final-third-public-pwa.drivethecommunity.workers.dev/?preview=3am"
-            >
-              Try Preview 3 AM Watch
-            </a>
+              <p class="live-band-pill" data-role="live-band" aria-live="polite">
+                Final Third sweeping westward in real time
+              </p>
+
+              <div class="cta-group">
+                <a
+                  class="btn btn-primary"
+                  data-cta="public-pwa"
+                  href="https://final-third-public-pwa.drivethecommunity.workers.dev/"
+                >
+                  Open The Final Third
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  data-cta="preview-watch"
+                  href="https://final-third-public-pwa.drivethecommunity.workers.dev/?preview=3am"
+                >
+                  Try Preview 3 AM Watch
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+              <canvas class="hero-globe-canvas" data-role="hero-globe"></canvas>
+              <p class="hero-visual-caption">Live 3D Last-Third Meridian &amp; Ameen Comet Arcs</p>
+            </div>
           </div>
 
           <div class="metrics-strip" aria-label="Core architectural guarantees">

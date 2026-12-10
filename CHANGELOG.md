@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-10
+
+### Added
+- **3D Celestial Globe & Public PWA (`apps/public-pwa`):** Orthographic 60fps Canvas globe with deterministic starfield, 3D spherical limb-darkening, live Last-Third meridian band, pulsing city beacons, elevated Dua/Ameen comet arcs, Daytime & 3 AM Adaptive Horizon Sheets, Private Dua Composer with all 4 AI Adab Guardian states, Night Watch Ameen Deck, My Private Duas Drawer, Quiet Qiyam Companion, Zero-PII 9:16 Share Card, and offline PWA shell.
+- **Launch Site (`apps/launch-site`):** Live 3D celestial globe hero preview, real-time Final Third meridian banner, OG/Twitter preview card, and environment-aware links for staging and production.
+- **Private Ops PWA & Gateways (`apps/ops-pwa`, `services/public-gateway`, `services/ops-gateway`):** Cloudflare Access JWT verification (`aud` + `iss` + JWKS), `Cache-Control: no-store`, Moderation Inbox, emergency region slow-mode/pause controls, and Read-Only Judge Audit Showcase.
+- **Sharded Cloudflare Backend (`services/dua-service`, `services/guardian-service`, `services/night-hub-service`, `services/content-service`):** 3 regional D1 shards (`emea`, `apac`, `americas`), 3 regional SQLite Durable Objects with WebSocket Hibernation, Workers AI Adab classifier with zero-plaintext rejection retention, and live Quran Foundation API (`translations=20`, Uthmani Arabic + Saheeh International + Mishary Alafasy audio) & LaunchGood adapters with R2 caching.
+- **Verification & Release (`V1`–`V4`):** Full Playwright MCP staging walks (`320px`, `390px`, `1280px`), adversarial safety/Ops proof, accessibility & offline verification, usability polish, and production promotion readiness.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

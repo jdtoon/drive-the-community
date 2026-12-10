@@ -70,7 +70,7 @@ function buildQuranPassageUrl(spec: CuratedQuranPassageSpec): string {
   const params = new URLSearchParams({
     language: "en",
     words: "false",
-    translations: "131",
+    translations: "20",
     fields: "text_uthmani",
     audio: "7",
     from: String(spec.fromAyah),
@@ -156,8 +156,7 @@ async function fetchSingleCuratedPassage(
     return err(`Quran Foundation returned empty text for ${spec.id}`);
   }
 
-  const audioUrl =
-    spec.fromAyah === spec.toAyah ? normalizeAudioUrl(selectedVerses[0]?.audio?.url) : null;
+  const audioUrl = normalizeAudioUrl(selectedVerses[0]?.audio?.url);
 
   const candidate: QiyamPassage = {
     id: spec.id,

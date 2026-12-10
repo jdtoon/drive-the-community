@@ -1,5 +1,6 @@
 import { DIRECTION_B_PALETTE, GLOBE_TOKENS } from "@final-third/design-tokens";
 import type { ActiveBandGeometry, ActiveBandPoint } from "@final-third/solar-math";
+import { drawSphereShading, drawStarfield } from "./atmosphere.js";
 import { LANDMASS_POLYGONS } from "./landmasses.js";
 import {
   arcPoint,
@@ -533,12 +534,14 @@ export function renderGlobeFrame(
   const { cx, cy, radius: r } = state.view;
   if (r <= 0 || width <= 0 || height <= 0) return;
 
-  const halo = ctx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.3);
+  drawStarfield(ctx, width, height, state.view, palette.selectedRing);
+
+  const halo = ctx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.32);
   halo.addColorStop(0, palette.atmosphericHalo);
   halo.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.3, 0, Math.PI * 2);
+  ctx.arc(cx, cy, r * 1.32, 0, Math.PI * 2);
   ctx.fill();
 
   drawReticle(ctx, state.view, palette);
@@ -558,6 +561,7 @@ export function renderGlobeFrame(
   drawGraticule(ctx, state.view, palette);
   drawLandmasses(ctx, state, palette);
   drawTwilightBand(ctx, state, palette);
+  drawSphereShading(ctx, state.view);
   drawBeacons(ctx, state, palette);
   ctx.restore();
 
